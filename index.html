@@ -168,6 +168,57 @@
     }
     .input:focus { border-color: var(--blue-dark); }
 
+    /* 花朵头像选择器 & 展示 */
+    .avatar-picker-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .avatar-picker-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-soft);
+      margin-right: 2px;
+    }
+    .avatar-opt-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 2px solid #cbd6e2;
+      background: #fff;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-soft);
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .avatar-opt-btn.active {
+      border-color: var(--border);
+      background: linear-gradient(90deg, #fff8de 0%, #eef9ff 100%);
+      color: var(--ink);
+      box-shadow: 0 2px 0 rgba(85,104,128,0.2);
+    }
+    .flower-avatar-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      flex-shrink: 0;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 2px 0 rgba(85,104,128,0.16);
+    }
+    .author-with-avatar {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     /* 1. 首页 */
     .hero-frame {
       background: linear-gradient(135deg, var(--blue) 0%, var(--pink) 100%);
@@ -235,7 +286,23 @@
     .menu-tile .name { font-weight: 800; font-size: 15px; display: block; }
     .menu-tile .desc { font-size: 11px; color: var(--ink-soft); margin-top: 3px; display: block; }
 
-    /* 2. 个人资料（圆头框） + 打卡盘 + 故事 */
+    .star-banner-tile {
+      margin-top: 12px;
+      border: 2.5px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 16px;
+      background: linear-gradient(125deg, #1b2845 0%, #344a72 58%, #6d3b66 100%);
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--border);
+      transition: transform 0.1s;
+    }
+    .star-banner-tile:active { transform: translateY(3px); box-shadow: none; }
+
+    /* 2. 个人资料 */
     .profile-avatar {
       width: 70px;
       height: 70px;
@@ -440,20 +507,20 @@
       height: 100%;
       object-fit: contain;
       border-radius: 16px;
-      transition: transform 0.15s ease;
+      transition: transform 0.15s ease, opacity 0.15s ease;
       display: block;
+      will-change: transform;
     }
-    .chibi-svg {
-      width: 150px;
-      height: 155px;
-      transition: transform 0.15s ease;
+    .chibi-missing {
+      font-size: 12px;
+      color: var(--ink-soft);
+      padding: 12px;
+      text-align: center;
+      line-height: 1.5;
     }
-    .chibi-wrap.bounce .chibi-img,
-    .chibi-wrap.bounce .chibi-svg { animation: chibiBounce 0.35s ease; }
-    .chibi-wrap.wobble .chibi-img,
-    .chibi-wrap.wobble .chibi-svg { animation: chibiWobble 0.35s ease; }
-    .chibi-wrap.shake .chibi-img,
-    .chibi-wrap.shake .chibi-svg { animation: chibiShake 0.4s ease; }
+    .chibi-wrap.bounce .chibi-img { animation: chibiBounce 0.35s ease; }
+    .chibi-wrap.wobble .chibi-img { animation: chibiWobble 0.35s ease; }
+    .chibi-wrap.shake .chibi-img { animation: chibiShake 0.4s ease; }
     @keyframes chibiBounce {
       0%, 100% { transform: scale(1); }
       40% { transform: scale(1.08, 0.92) translateY(4px); }
@@ -563,7 +630,181 @@
       cursor: pointer;
     }
 
-    /* 4. 回报管理员 & 音乐投稿箱 & 管理员后台 */
+    /* 4. 玫瑰星海（小王子星空花园） */
+    .star-stage {
+      position: relative;
+      width: 100%;
+      height: 415px;
+      border: 3px solid var(--border);
+      border-radius: 22px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #0b132b 0%, #1c2541 48%, #312c51 78%, #3c1b36 100%);
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+      user-select: none;
+    }
+    #starGardenCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+      z-index: 1;
+    }
+    #starGardenCanvas:active { cursor: grabbing; }
+
+    .star-chibi-anchor {
+      position: absolute;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      width: 102px;
+      height: 112px;
+      z-index: 2;
+      pointer-events: auto;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      animation: starGazeSway 4.2s ease-in-out infinite;
+    }
+    @keyframes starGazeSway {
+      0%, 100% { transform: translateX(-50%) rotate(-1.2deg) translateY(0); }
+      50% { transform: translateX(-50%) rotate(1.5deg) translateY(-2px); }
+    }
+    .star-chibi-anchor img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 -3px 10px rgba(193, 236, 253, 0.38)) drop-shadow(0 4px 6px rgba(10, 8, 22, 0.55));
+      pointer-events: none;
+    }
+    .star-chibi-bubble {
+      position: absolute;
+      bottom: 140px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 5px 11px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--ink);
+      white-space: nowrap;
+      max-width: 86%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .star-chibi-bubble.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-4px);
+    }
+
+    #starRosesFront {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 100px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .star-hud-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      z-index: 5;
+      pointer-events: none;
+    }
+    .star-hud-group {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      pointer-events: auto;
+    }
+    .star-pill {
+      background: rgba(255, 255, 255, 0.9);
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink);
+      backdrop-filter: blur(4px);
+    }
+    .star-pill-btn {
+      cursor: pointer;
+      transition: transform 0.08s;
+    }
+    .star-pill-btn:active { transform: scale(0.95); }
+
+    .star-hud-bottom-hint {
+      position: absolute;
+      bottom: 6px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 5;
+      pointer-events: none;
+      font-size: 10px;
+      font-weight: 700;
+      color: rgba(255, 240, 250, 0.94);
+      text-shadow: 0 1px 4px rgba(0,0,0,0.85);
+    }
+    .star-age-tag {
+      background: rgba(15, 22, 46, 0.72);
+      border: 1px solid rgba(193, 236, 253, 0.45);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .star-quick-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .anon-toggle-btn {
+      border: 2px solid var(--border);
+      background: #fff;
+      border-radius: 12px;
+      padding: 0 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      color: var(--ink-soft);
+    }
+    .anon-toggle-btn.active {
+      background: var(--pink);
+      color: var(--ink);
+    }
+    .star-dir-item {
+      border: 2px solid #d5e4f0;
+      border-radius: 14px;
+      padding: 10px 12px;
+      background: #f9fcff;
+      margin-bottom: 8px;
+      text-align: left;
+    }
+
+    /* 5. 回报管理员 & 音乐投稿箱 & 管理员后台 */
     .wall-header-row {
       display: flex;
       justify-content: space-between;
@@ -695,7 +936,7 @@
       border: 1.5px solid var(--blue-mid);
     }
 
-    /* 底部四板块导航 */
+    /* 底部五板块导航 */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -706,7 +947,7 @@
       background: #fff;
       border-top: 2.5px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       z-index: 50;
       padding: 6px 2px;
     }
@@ -723,7 +964,7 @@
       cursor: pointer;
       padding: 4px 0;
     }
-    .nav-btn .ico { font-size: 19px; }
+    .nav-btn .ico { font-size: 18px; }
     .nav-btn.active { color: var(--pink-dark); }
     .nav-btn.active .ico { transform: scale(1.15); }
 
@@ -1002,6 +1243,14 @@
         <span class="desc">听当归的歌</span>
       </div>
     </div>
+
+    <div class="star-banner-tile" onclick="switchPage('stars')">
+      <div>
+        <div style="font-weight:900; font-size:15px;">🌹 玫瑰星海 · 360° 星空</div>
+        <div style="font-size:11.5px; opacity:0.86; margin-top:3px;">写下一句祝福化作天上的星，和小当归一起仰望星空</div>
+      </div>
+      <span style="font-size:26px;">🌌</span>
+    </div>
   </section>
 
   <!-- 2. 个人资料 -->
@@ -1050,15 +1299,16 @@
             <span class="checkin-status">✅ 已解锁</span>
           </div>
           <div class="checkin-title">🍚 15天吃饭打卡</div>
-          <div class="checkin-reward">🎁 完成人数超过 400 人 ➔ 解锁「下班提示铃声」</div>
+          <div class="checkin-reward">🎁 完成人数超过 400 人 ➔ 解锁「下班/下课 提示铃声」</div>
         </div>
 
         <div class="checkin-item ongoing">
           <div class="checkin-top">
             <span class="checkin-date">📅 2026.12.07 ～ 2026.12.31</span>
-            <span class="checkin-status active">🔥 进行中</span>
+            <span class="checkin-status">✅ 已解锁</span>
           </div>
           <div class="checkin-title">🥤 热水打卡</div>
+          <div class="checkin-reward">🎁 完成人数超过 400 人 ➔ 解锁「充电提示铃声」</div>
         </div>
 
         <div class="checkin-item tbc">✨ 更多打卡 · 待续…</div>
@@ -1080,7 +1330,7 @@
     </div>
   </section>
 
-  <!-- 3. 陪他长大（一口气养成到成年！） -->
+  <!-- 3. 陪他长大 -->
   <section class="page" id="page-grow">
     <div class="status-strip">
       <div class="stat-pill"><span>📅 天数</span><b id="stDay">1/30</b></div>
@@ -1105,8 +1355,8 @@
         <div class="chibi-wrap" id="chibiWrap">
           <div class="hit-head" onclick="interactChibi('head', event)" title="摸摸头"></div>
           <div class="hit-body" onclick="interactChibi('body', event)" title="戳戳他"></div>
-          <img class="chibi-img" id="chibiImg" src="" alt="当归" style="display:none;" />
-          <svg class="chibi-svg" id="chibiSvg" viewBox="0 0 160 165" xmlns="http://www.w3.org/2000/svg"></svg>
+          <img class="chibi-img" id="chibiImg" src="" alt="当归" />
+          <div class="chibi-missing" id="chibiMissing" style="display:none;">🖼️ 图片加载中或找不到对应照片</div>
         </div>
         <span class="ai-note">AI生成图片</span>
       </div>
@@ -1116,19 +1366,16 @@
       </div>
     </div>
 
-    <!-- 主推进按钮 -->
     <div id="nextDayWrap" style="margin-bottom:10px;">
       <button class="btn btn-grad btn-block" id="nextDayBtn" style="padding:12px 14px; font-size:15px;" onclick="goToNextDay()">
         🌙 睡一觉长高高（进入 Day 2）▶
       </button>
     </div>
 
-    <!-- 仅当前这只已经成年并选择继续生活时，显示单独一个「回顾结局卡」按钮 -->
     <div id="adultReviewWrap" style="display:none; margin-bottom:10px;">
       <button class="btn btn-pink btn-block" onclick="showEndingModal(false)">🎂 回顾结局卡</button>
     </div>
 
-    <!-- 三个随时可玩的互动按钮 -->
     <div class="action-row">
       <button class="btn btn-pink" onclick="doAction('feed')">
         <span class="ico">🥐</span>
@@ -1144,7 +1391,6 @@
       </button>
     </div>
 
-    <!-- 成长目标清单 -->
     <div class="card card-blue">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
         <h3 style="margin:0; font-size:15px;">🎯 成长陪伴小目标</h3>
@@ -1159,9 +1405,68 @@
     </div>
   </section>
 
-  <!-- 4. 回报管理员 & 背景音乐投稿墙 & 管理员后台 -->
+  <!-- 4. 玫瑰星海（小王子 360° 星空花园） -->
+  <section class="page" id="page-stars">
+    <div class="star-stage" id="starStage">
+      <canvas id="starGardenCanvas"></canvas>
+
+      <div class="star-hud-top">
+        <div class="star-hud-group">
+          <span class="star-pill">🌌 星海 · <b id="starCountBadge">0</b> 颗星</span>
+        </div>
+        <div class="star-hud-group">
+          <button class="star-pill star-pill-btn" onclick="openStarDirectoryModal()">🔭 找星星</button>
+          <button class="star-pill star-pill-btn" onclick="showStarRulesModal(false)">❓ 规则</button>
+        </div>
+      </div>
+
+      <div class="star-chibi-bubble" id="starChibiBubble">今晚的星星好亮呀 ✨</div>
+
+      <!-- 站在玫瑰花海里抬头看天的小人（随养成年龄实时同步） -->
+      <div class="star-chibi-anchor" id="starChibiAnchor" onclick="tapStarChibi()" title="点点看小当归">
+        <img id="starChibiImg" src="" alt="花海中的当归" />
+      </div>
+
+      <!-- 前景玫瑰花海（遮在脚边营造身处花海之中） -->
+      <canvas id="starRosesFront"></canvas>
+
+      <div class="star-hud-bottom-hint">
+        <span>👆 滑动可 360° 转星空 · 点星星看祝福</span>
+        <span class="star-age-tag" id="starAgeLabel">🌱 6岁</span>
+      </div>
+    </div>
+
+    <div class="star-quick-bar">
+      <button class="btn btn-blue" style="padding:9px 8px; font-size:12.5px;" onclick="pickRandomStar()">🎲 随机摘一颗星</button>
+      <button class="btn btn-pink" style="padding:9px 8px; font-size:12.5px;" onclick="openStarDirectoryModal()">📜 全部星语目录</button>
+    </div>
+
+    <div class="card card-pink">
+      <h3 style="margin:0 0 8px; font-size:15px;">🌠 写一句话，化作天上的星星</h3>
+      <div style="display:flex; gap:6px; margin-bottom:8px;">
+        <input type="text" class="input" id="starAuthorInput" style="flex:1;" placeholder="输入你的名字" maxlength="16" />
+        <button class="anon-toggle-btn" id="starAnonBtn" onclick="toggleStarAnon()">🎭 匿名：关</button>
+      </div>
+
+      <div class="avatar-picker-row" id="starAvatarPicker">
+        <span class="avatar-picker-label">花朵头像：</span>
+        <button type="button" class="avatar-opt-btn active" data-avatar="auto" onclick="selectStarAvatar('auto')">🎲 自动</button>
+        <button type="button" class="avatar-opt-btn" data-avatar="osmanthus" onclick="selectStarAvatar('osmanthus')">
+          <span class="mini-flower-slot" data-flower="osmanthus"></span>桂花
+        </button>
+        <button type="button" class="avatar-opt-btn" data-avatar="jasmine" onclick="selectStarAvatar('jasmine')">
+          <span class="mini-flower-slot" data-flower="jasmine"></span>茉莉
+        </button>
+      </div>
+
+      <textarea class="input" id="starWishInput" rows="2" style="resize:none; margin-bottom:8px;"
+                placeholder="写一句想对当归说的话吧～留言中的一个字会化作星星飞上夜空 ✨" maxlength="120"></textarea>
+      <button class="btn btn-grad btn-block" id="starSendBtn" onclick="submitStarWish()">✨ 放飞星星祝福</button>
+    </div>
+  </section>
+
+  <!-- 5. 回报管理员 & 背景音乐投稿墙 & 管理员后台 -->
   <section class="page" id="page-wall">
-    <!-- 管理员控制台（仅登入后显示） -->
     <div id="adminDashboard"></div>
 
     <div class="card card-pink">
@@ -1181,6 +1486,17 @@
           <option value="other">💌 其他建议或留言</option>
         </select>
         <input type="text" class="input" id="fbAuthor" style="flex:1;" placeholder="你的昵称（选填）" maxlength="16" />
+      </div>
+
+      <div class="avatar-picker-row" id="fbAvatarPicker">
+        <span class="avatar-picker-label">花朵头像：</span>
+        <button type="button" class="avatar-opt-btn active" data-avatar="auto" onclick="selectFbAvatar('auto')">🎲 自动</button>
+        <button type="button" class="avatar-opt-btn" data-avatar="osmanthus" onclick="selectFbAvatar('osmanthus')">
+          <span class="mini-flower-slot" data-flower="osmanthus"></span>桂花
+        </button>
+        <button type="button" class="avatar-opt-btn" data-avatar="jasmine" onclick="selectFbAvatar('jasmine')">
+          <span class="mini-flower-slot" data-flower="jasmine"></span>茉莉
+        </button>
       </div>
 
       <textarea class="input" id="fbText" rows="3" style="resize:none; margin-bottom:8px;"
@@ -1206,11 +1522,12 @@
   <button class="music-fab" id="musicFab" onclick="toggleMusic()" title="播放/暂停背景音乐">🎵</button>
 </div>
 
-<!-- 底部四板块导航 -->
+<!-- 底部五板块导航 -->
 <nav class="bottom-nav">
   <button class="nav-btn active" data-target="home" onclick="switchPage('home')"><span class="ico">🏠</span><span>首页</span></button>
   <button class="nav-btn" data-target="profile" onclick="switchPage('profile')"><span class="ico">🪪</span><span>资料</span></button>
   <button class="nav-btn" data-target="grow" onclick="switchPage('grow')"><span class="ico">🌱</span><span>长大</span></button>
+  <button class="nav-btn" data-target="stars" onclick="switchPage('stars')"><span class="ico">🌌</span><span>星海</span></button>
   <button class="nav-btn" data-target="wall" onclick="switchPage('wall')"><span class="ico">📮</span><span>反馈</span></button>
 </nav>
 
@@ -1256,16 +1573,193 @@ const PLAYLIST = [
   { title: "梦烬", artist: "当归", src: "音樂/梦烬.mp3" }
 ];
 
-/* ★ 管理员收件云端配置（Supabase 免费版）
-   留空时为「本机试玩模式」（预设试玩密码：114）；
-   填入 Supabase URL 与 Anon Key 后，所有访客的留言与 MP3 都会上传到云端，
-   只有登入你的管理员账号才能查看全部来信与下载 MP3！ */
 const CLOUD_CONFIG = {
-  supabaseUrl: "",       // 例："https://xxxxxx.supabase.co"
-  supabaseAnonKey: "",   // 你的 Supabase anon public key
+  supabaseUrl: "",
+  supabaseAnonKey: "",
   audioBucket: "feedback-audio",
   demoPassword: "114"
 };
+
+/* ============================================================================
+   ★ 桂花 & 茉莉 精致手绘风矢量头像系统
+============================================================================ */
+let flowerSvgUid = 0;
+
+function getFlowerSvgMarkup(type) {
+  const uid = ++flowerSvgUid;
+
+  if (type === "jasmine") {
+    // 茉莉：柔雾浅蓝背景 + 嫩绿叶与小花苞 + 双层错落立体奶白花瓣 + 淡鹅黄花心
+    return `
+      <svg viewBox="0 0 64 64" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="jasBg_${uid}" cx="35%" cy="30%" r="75%">
+            <stop offset="0%" stop-color="#f2faff"/>
+            <stop offset="100%" stop-color="#cde8fa"/>
+          </radialGradient>
+          <linearGradient id="jasPetalBack_${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="100%" stop-color="#dbeefa"/>
+          </linearGradient>
+          <linearGradient id="jasPetalFront_${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="75%" stop-color="#f4faff"/>
+            <stop offset="100%" stop-color="#d7ebf8"/>
+          </linearGradient>
+        </defs>
+        <circle cx="32" cy="32" r="32" fill="url(#jasBg_${uid})"/>
+
+        <!-- 柔绿枝叶与小花苞 -->
+        <g stroke="#4f7e63" stroke-width="1.1" stroke-linejoin="round">
+          <path d="M22 42 C13 44 10 52 16 54 C22 55 26 48 25 43 Z" fill="#77b387"/>
+          <path d="M41 42 C50 44 54 51 47 54 C41 55 38 48 39 43 Z" fill="#6aa67a"/>
+          <!-- 右上角小茉莉花苞 -->
+          <path d="M44 21 C47 16 52 12 53 14 C54 17 50 22 46 24 Z" fill="#ffffff" stroke="#8ab4cf"/>
+          <path d="M43 24 L46 21 L47 25 Z" fill="#77b387" stroke="#4f7e63"/>
+        </g>
+
+        <!-- 后层 5 片柔润花瓣 -->
+        <g transform="translate(31,33)">
+          ${[36, 108, 180, 252, 324].map(deg => `
+            <path d="M0 -3 C-6 -8 -7 -19 0 -22 C7 -19 6 -8 0 -3 Z"
+                  transform="rotate(${deg})"
+                  fill="url(#jasPetalBack_${uid})" stroke="#8cb6d4" stroke-width="1.15" stroke-linejoin="round"/>
+          `).join("")}
+        </g>
+
+        <!-- 前层 5 片饱满微翘花瓣 -->
+        <g transform="translate(31,33)">
+          ${[0, 72, 144, 216, 288].map(deg => `
+            <g transform="rotate(${deg})">
+              <path d="M0 -2 C-7.5 -7 -7 -19.5 0 -22.5 C7 -19.5 7.5 -7 0 -2 Z"
+                    fill="url(#jasPetalFront_${uid})" stroke="#7ba8c9" stroke-width="1.2" stroke-linejoin="round"/>
+              <path d="M0 -6 L0 -15" stroke="#dfeef8" stroke-width="1.2" stroke-linecap="round"/>
+            </g>
+          `).join("")}
+          <!-- 嫩鹅黄花心 -->
+          <circle cx="0" cy="0" r="5.2" fill="#f7e98e" stroke="#b9c765" stroke-width="1.1"/>
+          <circle cx="-1.5" cy="-1.2" r="1.1" fill="#ffffff" opacity="0.85"/>
+          <circle cx="1.6" cy="1.1" r="1" fill="#e1b12c"/>
+          <circle cx="1.4" cy="-1.5" r="0.9" fill="#e1b12c"/>
+        </g>
+
+        <!-- 晨露小光点 -->
+        <circle cx="15" cy="17" r="1.5" fill="#ffffff" opacity="0.9"/>
+        <circle cx="51" cy="34" r="1.2" fill="#ffffff" opacity="0.8"/>
+      </svg>`;
+  }
+
+  // 桂花：暖蜜奶油金底 + 纤细花枝与椭圆叶片 + 4 朵层叠圆润金桂小花簇
+  return `
+    <svg viewBox="0 0 64 64" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="osmBg_${uid}" cx="35%" cy="30%" r="75%">
+          <stop offset="0%" stop-color="#fffdf0"/>
+          <stop offset="100%" stop-color="#ffe7ad"/>
+        </radialGradient>
+        <radialGradient id="osmFlA_${uid}" cx="35%" cy="35%" r="70%">
+          <stop offset="0%" stop-color="#ffe875"/>
+          <stop offset="65%" stop-color="#f9b629"/>
+          <stop offset="100%" stop-color="#e58e1a"/>
+        </radialGradient>
+        <radialGradient id="osmFlB_${uid}" cx="35%" cy="35%" r="70%">
+          <stop offset="0%" stop-color="#fff099"/>
+          <stop offset="70%" stop-color="#fcc23d"/>
+          <stop offset="100%" stop-color="#ea9a1e"/>
+        </radialGradient>
+      </defs>
+      <circle cx="32" cy="32" r="32" fill="url(#osmBg_${uid})"/>
+
+      <!-- 叶片与嫩枝 -->
+      <path d="M16 47 C23 41 29 36 33 32" stroke="#6d8f58" stroke-width="2" stroke-linecap="round" fill="none"/>
+      <g stroke="#547a46" stroke-width="1.1" stroke-linejoin="round">
+        <path d="M22 44 C12 45 9 53 16 55 C24 55 28 48 25 43 Z" fill="#77a362"/>
+        <path d="M40 43 C49 41 55 47 50 52 C44 55 37 50 38 44 Z" fill="#6b9657"/>
+        <path d="M16 24 C11 19 14 13 20 15 C25 17 24 23 19 25 Z" fill="#82ad6d"/>
+      </g>
+
+      <!-- 左上金桂 -->
+      <g transform="translate(23,24) rotate(-14)">
+        ${[0, 90, 180, 270].map(d => `
+          <ellipse cx="0" cy="-6.2" rx="4.2" ry="5.4" transform="rotate(${d})" fill="url(#osmFlB_${uid})" stroke="#d98216" stroke-width="0.9"/>
+        `).join("")}
+        <circle cx="0" cy="0" r="2.8" fill="#fff6c4" stroke="#e0901b" stroke-width="0.7"/>
+      </g>
+
+      <!-- 右上金桂 -->
+      <g transform="translate(41,21) rotate(18) scale(0.9)">
+        ${[0, 90, 180, 270].map(d => `
+          <ellipse cx="0" cy="-6.2" rx="4.2" ry="5.4" transform="rotate(${d})" fill="url(#osmFlA_${uid})" stroke="#d98216" stroke-width="0.9"/>
+        `).join("")}
+        <circle cx="0" cy="0" r="2.8" fill="#fff6c4" stroke="#e0901b" stroke-width="0.7"/>
+      </g>
+
+      <!-- 正中偏下主桂花 -->
+      <g transform="translate(33,36) rotate(8) scale(1.06)">
+        ${[0, 90, 180, 270].map(d => `
+          <ellipse cx="0" cy="-6.2" rx="4.2" ry="5.4" transform="rotate(${d})" fill="url(#osmFlB_${uid})" stroke="#d98216" stroke-width="0.9"/>
+        `).join("")}
+        <circle cx="0" cy="0" r="2.8" fill="#fff8d6" stroke="#e0901b" stroke-width="0.7"/>
+      </g>
+
+      <!-- 右侧小桂花 -->
+      <g transform="translate(46,35) rotate(-8) scale(0.76)">
+        ${[0, 90, 180, 270].map(d => `
+          <ellipse cx="0" cy="-6.2" rx="4.2" ry="5.4" transform="rotate(${d})" fill="url(#osmFlA_${uid})" stroke="#d98216" stroke-width="0.9"/>
+        `).join("")}
+        <circle cx="0" cy="0" r="2.8" fill="#fff6c4" stroke="#e0901b" stroke-width="0.7"/>
+      </g>
+
+      <!-- 香气小金星 -->
+      <circle cx="14" cy="36" r="1.4" fill="#f7b731" opacity="0.75"/>
+      <circle cx="51" cy="15" r="1.3" fill="#ffffff" opacity="0.9"/>
+      <circle cx="29" cy="12" r="1.2" fill="#f7b731" opacity="0.7"/>
+    </svg>`;
+}
+
+function getFlowerLabel(type) {
+  return type === "jasmine" ? "茉莉" : "桂花";
+}
+
+function getFlowerAvatarHtml(type, size = 26) {
+  const resolved = type === "jasmine" ? "jasmine" : "osmanthus";
+  return `<span class="flower-avatar-badge" style="width:${size}px; height:${size}px;" title="${getFlowerLabel(resolved)}">${getFlowerSvgMarkup(resolved)}</span>`;
+}
+
+function pickRandomOrResolveFlower(choice, seedStr = "") {
+  if (choice === "osmanthus" || choice === "jasmine") return choice;
+  if (seedStr) {
+    let sum = 0;
+    for (let i = 0; i < seedStr.length; i++) sum += seedStr.charCodeAt(i);
+    return sum % 2 === 0 ? "osmanthus" : "jasmine";
+  }
+  return Math.random() < 0.5 ? "osmanthus" : "jasmine";
+}
+
+function initPickerMiniFlowers() {
+  document.querySelectorAll(".mini-flower-slot").forEach(el => {
+    const f = el.getAttribute("data-flower");
+    el.innerHTML = getFlowerAvatarHtml(f, 20);
+  });
+}
+
+/* ============================================================================
+   ★ 图片预载缓存（消除切表情 / 换年龄卡顿与闪烁）
+============================================================================ */
+const preloadedImages = new Map();
+function preloadAllStageImages() {
+  Object.values(STAGE_IMAGES).forEach(group => {
+    Object.values(group).forEach(src => {
+      if (!src || preloadedImages.has(src)) return;
+      const img = new Image();
+      img.src = src;
+      if (typeof img.decode === "function") {
+        img.decode().catch(() => {});
+      }
+      preloadedImages.set(src, img);
+    });
+  });
+}
 
 /* ============================================================================
    ★ 30 天成长事件库
@@ -1410,6 +1904,7 @@ const SAVE_KEY = "danggui_starhouse_save_v3";
 const FB_KEY = "danggui_starhouse_feedback_v1";
 const MY_SENT_KEY = "danggui_starhouse_mysent_v1";
 const ADMIN_SESSION_KEY = "danggui_starhouse_admin_v1";
+const STAR_WISHES_KEY = "danggui_starhouse_wishes_v1";
 
 function defaultState(rulesSeen = false) {
   return {
@@ -1423,6 +1918,7 @@ function defaultState(rulesSeen = false) {
     patCount: 0,
     sfxOn: true,
     rulesSeen: rulesSeen,
+    starRulesSeen: false,
     resolvedDays: {},
     diary: [],
     endingUnlocked: false,
@@ -1463,7 +1959,7 @@ function checkGufengEggCondition() {
 }
 
 /* ============================================================================
-   声音系统 (含开心、戳脸、生气、哭哭音效 + MP3 歌单)
+   声音系统
 ============================================================================ */
 let audioCtx = null;
 let bgmAudio = null;
@@ -1514,6 +2010,9 @@ function sfxCry() {
 }
 function sfxSuccess() {
   [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.14, "sine", 0.11), i * 80));
+}
+function sfxStarChime() {
+  [659, 880, 1175, 1568].forEach((f, i) => setTimeout(() => playTone(f, 0.22, "sine", 0.09), i * 95));
 }
 
 function toggleSfx() {
@@ -1752,6 +2251,8 @@ function switchPage(id) {
     } else {
       checkTodayEventPrompt();
     }
+  } else if (id === "stars") {
+    enterStarGardenPage();
   } else if (id === "wall") {
     if (isCloudEnabled() && adminSession.loggedIn) {
       fetchCloudFeedbacks();
@@ -1807,6 +2308,8 @@ function confirmRules(isFirstEntry) {
 let currentMood = "normal";
 let patStreak = 0;
 let moodTimer = null;
+let visualSwapToken = 0;
+let currentShownSrc = "";
 
 function setMood(mood, autoCalmMs = 0) {
   clearTimeout(moodTimer);
@@ -1825,16 +2328,17 @@ function setMood(mood, autoCalmMs = 0) {
 }
 
 function getStageInfo(day) {
-  if (day <= 7) return { id: 1, name: "🌱 小学 · 6岁", short: "小学时期（6岁）", imgs: STAGE_IMAGES.age6 };
-  if (day <= 15) return { id: 2, name: "🌿 初中 · 12岁", short: "初中时期（12岁）", imgs: STAGE_IMAGES.age12 };
+  if (day <= 7) return { id: 1, name: "🌱 小学 · 6岁", short: "小学时期（6岁）", ageBadge: "🌱 6岁小当归", imgs: STAGE_IMAGES.age6 };
+  if (day <= 15) return { id: 2, name: "🌿 初中 · 12岁", short: "初中时期（12岁）", ageBadge: "🌿 12岁少年当归", imgs: STAGE_IMAGES.age12 };
   if (day < 30 || !state.endingUnlocked) {
-    return { id: 3, name: "🌤️ 高中 · 15岁", short: "高中时期（15岁）", imgs: STAGE_IMAGES.age15 };
+    return { id: 3, name: "🌤️ 高中 · 15岁", short: "高中时期（15岁）", ageBadge: "🌤️ 15岁高中当归", imgs: STAGE_IMAGES.age15 };
   }
   const adultImgs = state.unlockedGufengEgg ? STAGE_IMAGES.age18_gufeng : STAGE_IMAGES.age18_modern;
   return {
     id: 4,
-    name: state.unlockedGufengEgg ? "🏮 成年 · 古风彩蛋" : "✨ 成年 · 现代闪耀",
+    name: state.unlockedGufengEgg ? "🏮 成年 · 古风" : "✨ 成年 · 现代",
     short: state.unlockedGufengEgg ? "已成年（古风彩蛋）" : "已成年（现代造型）",
+    ageBadge: state.unlockedGufengEgg ? "🏮 古风成年当归" : "✨ 现代成年当归",
     imgs: adultImgs
   };
 }
@@ -2061,8 +2565,10 @@ function continueAdultLife() {
 function restartNewChibi() {
   if (!confirm("确定要从小学阶段重新养一只新的当小归吗？")) return;
   const keepSfx = state.sfxOn;
+  const keepStarRules = state.starRulesSeen;
   state = defaultState(true);
   state.sfxOn = keepSfx;
+  state.starRulesSeen = keepStarRules;
   patStreak = 0;
   setMood("normal", 0);
   saveState();
@@ -2162,98 +2668,63 @@ function doAction(type) {
   }
 }
 
+/* ★ 无闪烁、无机器人平滑切图引擎 */
 function renderStageVisual(stageInfo, expr = "normal") {
   const imgEl = document.getElementById("chibiImg");
-  const svgEl = document.getElementById("chibiSvg");
-
+  const missingEl = document.getElementById("chibiMissing");
   const imgKey = (expr === "angry" || expr === "cry") ? expr : "normal";
   const targetSrc = stageInfo.imgs ? stageInfo.imgs[imgKey] : "";
 
-  if (targetSrc) {
-    imgEl.onload = () => {
-      imgEl.style.display = "block";
-      svgEl.style.display = "none";
-    };
-    imgEl.onerror = () => {
+  if (!targetSrc) {
+    imgEl.style.display = "none";
+    missingEl.style.display = "block";
+    return;
+  }
+
+  if (currentShownSrc === targetSrc && imgEl.complete && imgEl.naturalWidth > 0) {
+    imgEl.style.display = "block";
+    missingEl.style.display = "none";
+    return;
+  }
+
+  const cached = preloadedImages.get(targetSrc);
+  if (cached && cached.complete && cached.naturalWidth > 0) {
+    currentShownSrc = targetSrc;
+    imgEl.src = targetSrc;
+    imgEl.style.display = "block";
+    missingEl.style.display = "none";
+    return;
+  }
+
+  const token = ++visualSwapToken;
+  const loader = cached || new Image();
+  if (!cached) {
+    loader.src = targetSrc;
+    preloadedImages.set(targetSrc, loader);
+  }
+
+  const applyLoaded = () => {
+    if (token !== visualSwapToken) return;
+    currentShownSrc = targetSrc;
+    imgEl.src = targetSrc;
+    imgEl.style.display = "block";
+    missingEl.style.display = "none";
+  };
+
+  if (typeof loader.decode === "function") {
+    loader.decode().then(applyLoaded).catch(() => {
+      if (loader.complete && loader.naturalWidth > 0) applyLoaded();
+    });
+  }
+  loader.addEventListener("load", applyLoaded, { once: true });
+  loader.addEventListener("error", () => {
+    if (token !== visualSwapToken) return;
+    if (!currentShownSrc) {
       imgEl.style.display = "none";
-      svgEl.style.display = "block";
-      renderChibiSvg(stageInfo.id, expr);
-    };
-    if (imgEl.getAttribute("src") !== targetSrc) {
-      imgEl.src = targetSrc;
-      return;
-    } else if (imgEl.complete && imgEl.naturalWidth > 0) {
-      imgEl.style.display = "block";
-      svgEl.style.display = "none";
-      return;
+      missingEl.style.display = "block";
+      missingEl.textContent = `找不到「${targetSrc}」`;
     }
-  }
-  imgEl.style.display = "none";
-  svgEl.style.display = "block";
-  renderChibiSvg(stageInfo.id, expr);
-}
-
-function renderChibiSvg(stageId, expr = "normal") {
-  const svg = document.getElementById("chibiSvg");
-  const shirtColor = stageId === 1 ? "#c1ecfd" : stageId === 2 ? "#85c5e5" : stageId === 3 ? "#fedaf4" : "#4b7d9b";
-  const accentColor = stageId === 1 ? "#fedaf4" : stageId === 2 ? "#fff" : stageId === 3 ? "#c1ecfd" : "#fedaf4";
-  const bodyScale = stageId === 1 ? 0.92 : stageId === 2 ? 0.96 : stageId === 3 ? 1.0 : 1.04;
-
-  let eyes = `<circle cx="64" cy="70" r="4.5" fill="#3c4a5c"/><circle cx="96" cy="70" r="4.5" fill="#3c4a5c"/>
-              <circle cx="65.5" cy="68.5" r="1.5" fill="#fff"/><circle cx="97.5" cy="68.5" r="1.5" fill="#fff"/>`;
-  let mouth = `<path d="M 74 82 Q 80 87 86 82" stroke="#3c4a5c" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
-  let extraFx = "";
-
-  if (expr === "happy") {
-    eyes = `<path d="M 58 71 Q 64 64 70 71" stroke="#3c4a5c" stroke-width="3" fill="none" stroke-linecap="round"/>
-            <path d="M 90 71 Q 96 64 102 71" stroke="#3c4a5c" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-    mouth = `<path d="M 73 80 Q 80 90 87 80 Z" fill="#f3a6db" stroke="#3c4a5c" stroke-width="2"/>`;
-  } else if (expr === "shy") {
-    eyes = `<path d="M 59 67 L 69 71 L 59 75" stroke="#3c4a5c" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-            <path d="M 101 67 L 91 71 L 101 75" stroke="#3c4a5c" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
-    mouth = `<circle cx="80" cy="83" r="3.5" fill="#f3a6db" stroke="#3c4a5c" stroke-width="2"/>`;
-  } else if (expr === "angry") {
-    eyes = `<path d="M 57 62 L 69 67" stroke="#3c4a5c" stroke-width="3" stroke-linecap="round"/>
-            <path d="M 103 62 L 91 67" stroke="#3c4a5c" stroke-width="3" stroke-linecap="round"/>
-            <circle cx="64" cy="71" r="4" fill="#3c4a5c"/><circle cx="96" cy="71" r="4" fill="#3c4a5c"/>`;
-    mouth = `<path d="M 73 85 Q 80 79 87 85" stroke="#3c4a5c" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
-    extraFx = `<text x="112" y="42" font-size="18">💢</text>`;
-  } else if (expr === "cry") {
-    eyes = `<path d="M 58 68 Q 64 73 70 68" stroke="#3c4a5c" stroke-width="2.8" fill="none" stroke-linecap="round"/>
-            <path d="M 90 68 Q 96 73 102 68" stroke="#3c4a5c" stroke-width="2.8" fill="none" stroke-linecap="round"/>
-            <rect x="61" y="72" width="5" height="14" rx="2.5" fill="#74c0fc" opacity="0.85"/>
-            <rect x="94" y="72" width="5" height="14" rx="2.5" fill="#74c0fc" opacity="0.85"/>`;
-    mouth = `<ellipse cx="80" cy="85" rx="6" ry="4" fill="#f3a6db" stroke="#3c4a5c" stroke-width="2"/>`;
-    extraFx = `<text x="112" y="45" font-size="16">💧</text>`;
-  }
-
-  const stageProp = stageId === 1
-    ? `<circle cx="80" cy="18" r="7" fill="#fedaf4" stroke="#556880" stroke-width="2.5"/>`
-    : stageId === 2
-    ? `<path d="M 56 96 Q 80 112 104 96" stroke="#556880" stroke-width="4" fill="none"/>`
-    : stageId === 3
-    ? `<rect x="115" y="94" width="8" height="22" rx="4" fill="#556880"/><circle cx="119" cy="91" r="7" fill="#c1ecfd" stroke="#556880" stroke-width="2"/>`
-    : `<path d="M 62 31 L 68 18 L 80 26 L 92 18 L 98 31 Z" fill="#ffe066" stroke="#556880" stroke-width="2.2"/>`;
-
-  svg.innerHTML = `
-    <g transform="translate(80,155) scale(${bodyScale}) translate(-80,-155)">
-      <ellipse cx="80" cy="152" rx="34" ry="7" fill="rgba(85,104,128,0.16)"/>
-      <rect x="61" y="136" width="14" height="14" rx="6" fill="#556880"/>
-      <rect x="85" y="136" width="14" height="14" rx="6" fill="#556880"/>
-      <rect x="52" y="95" width="56" height="45" rx="18" fill="${shirtColor}" stroke="#556880" stroke-width="3"/>
-      <rect x="68" y="97" width="24" height="14" rx="6" fill="${accentColor}" stroke="#556880" stroke-width="2"/>
-      <circle cx="46" cy="114" r="9" fill="#ffe6d5" stroke="#556880" stroke-width="2.8"/>
-      <circle cx="114" cy="114" r="9" fill="#ffe6d5" stroke="#556880" stroke-width="2.8"/>
-      <circle cx="80" cy="64" r="36" fill="#ffe6d5" stroke="#556880" stroke-width="3"/>
-      <path d="M 43 60 Q 44 26 80 26 Q 116 26 117 60 Q 103 44 86 49 Q 74 42 62 50 Q 50 47 43 60 Z" fill="#464d5b" stroke="#556880" stroke-width="2.5"/>
-      <ellipse cx="56" cy="78" rx="6" ry="3.5" fill="#ffb3d9" opacity="0.7"/>
-      <ellipse cx="104" cy="78" rx="6" ry="3.5" fill="#ffb3d9" opacity="0.7"/>
-      ${eyes}
-      ${mouth}
-      ${stageProp}
-      ${extraFx}
-    </g>
-  `;
+  }, { once: true });
 }
 
 function renderGameUI() {
@@ -2303,6 +2774,7 @@ function renderGameUI() {
   }
 
   renderStageVisual(st, currentMood);
+  syncStarChibiVisual();
 
   const tasksHtml = [
     { label: `摸摸他的头 (${Math.min(3, state.patCount)}/3)`, done: state.patCount >= 3 },
@@ -2366,8 +2838,10 @@ function importSaveCode() {
 function resetGame() {
   if (!confirm("确定要重置回 Day 1 小学阶段重新养吗？")) return;
   const keepSfx = state.sfxOn;
+  const keepStarRules = state.starRulesSeen;
   state = defaultState(true);
   state.sfxOn = keepSfx;
+  state.starRulesSeen = keepStarRules;
   patStreak = 0;
   setMood("normal", 0);
   saveState();
@@ -2375,13 +2849,1057 @@ function resetGame() {
 }
 
 /* ============================================================================
-   4. 管理员登入系统 + 留言回报 & MP3 投稿箱（支持 Supabase 云端 + 本机预览）
+   4. 玫瑰星海（小王子 360° 星空花园 + 精细玫瑰花海）
+============================================================================ */
+const STAR_STARTERS = [
+  {
+    id: "seed-1",
+    author: "当归（园丁）",
+    avatar: "osmanthus",
+    anon: false,
+    text: "花花草草送出了好多闪耀星辰，把我们的夜晚布满了星空，以后都亮堂堂的！",
+    char: "星",
+    yaw: 0.12,
+    pitch: 0.44,
+    color: "#c1ecfd",
+    time: "花园初心"
+  },
+  {
+    id: "seed-2",
+    author: "桂花酒小分队",
+    avatar: "osmanthus",
+    anon: false,
+    text: "愿小当归像小王子的玫瑰一样被好好珍爱，永远闪耀、永远自在！",
+    char: "耀",
+    yaw: -0.65,
+    pitch: 0.56,
+    color: "#fedaf4",
+    time: "星光祝福"
+  },
+  {
+    id: "seed-3",
+    author: "匿名小当家",
+    avatar: "jasmine",
+    anon: true,
+    text: "无论去到多远的星球，回头看总会有这片属于你的玫瑰与星空。",
+    char: "归",
+    yaw: 1.55,
+    pitch: 0.38,
+    color: "#ffe066",
+    time: "1.14"
+  }
+];
+
+let starWishes = loadStarWishes();
+let starAnonMode = false;
+let starSelectedAvatar = "auto";
+let starCanvasReady = false;
+let starAnimRunning = false;
+
+let camYaw = 0;
+let camPitch = 0.36;
+let velYaw = 0;
+let velPitch = 0;
+let targetCamYaw = null;
+let targetCamPitch = null;
+let highlightedStarId = null;
+
+let isDraggingSky = false;
+let dragStartX = 0;
+let dragStartY = 0;
+let dragMovedDist = 0;
+let lastPointerX = 0;
+let lastPointerY = 0;
+
+let flyingWishAnim = null;
+
+const AMBIENT_STARS = Array.from({ length: 185 }, () => ({
+  yaw: Math.random() * Math.PI * 2,
+  pitch: 0.06 + Math.random() * 1.25,
+  size: 0.7 + Math.random() * 1.8,
+  phase: Math.random() * Math.PI * 2,
+  speed: 0.018 + Math.random() * 0.03,
+  tint: Math.random() < 0.33 ? "#c1ecfd" : Math.random() < 0.66 ? "#fedaf4" : "#fff8e7"
+}));
+
+const ROSE_PALETTES = [
+  { base: "#8b1e3f", mid: "#c73866", light: "#f285ad", rim: "#ffd3e6" },
+  { base: "#9e3b68", mid: "#d86b99", light: "#f7add0", rim: "#ffe6f3" },
+  { base: "#731b3c", mid: "#a82d57", light: "#dd648e", rim: "#f9bfd5" },
+  { base: "#b4537d", mid: "#e58fb5", light: "#fedaf4", rim: "#ffffff" }
+];
+
+let roseSprites = null;
+let budSprite = null;
+
+function createRoseSprites() {
+  if (roseSprites) return;
+  roseSprites = ROSE_PALETTES.map(pal => {
+    const c = document.createElement("canvas");
+    c.width = 64;
+    c.height = 64;
+    const g = c.getContext("2d");
+    g.translate(32, 32);
+
+    g.fillStyle = "#163b31";
+    for (let a = 0; a < 3; a++) {
+      g.save();
+      g.rotate((a * Math.PI * 2) / 3 + 0.4);
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.quadraticCurveTo(16, -8, 25, 0);
+      g.quadraticCurveTo(16, 8, 0, 0);
+      g.fill();
+      g.restore();
+    }
+
+    for (let i = 0; i < 5; i++) {
+      const ang = (i * Math.PI * 2) / 5 - 0.3;
+      g.save();
+      g.rotate(ang);
+      const grad = g.createRadialGradient(0, -8, 2, 0, -10, 14);
+      grad.addColorStop(0, pal.mid);
+      grad.addColorStop(0.75, pal.base);
+      grad.addColorStop(1, pal.light);
+      g.fillStyle = grad;
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.bezierCurveTo(-13, -7, -11, -22, 0, -21);
+      g.bezierCurveTo(11, -22, 13, -7, 0, 0);
+      g.fill();
+
+      g.strokeStyle = pal.rim;
+      g.globalAlpha = 0.45;
+      g.lineWidth = 1.1;
+      g.beginPath();
+      g.arc(0, -13, 8.5, Math.PI * 1.15, Math.PI * 1.85);
+      g.stroke();
+      g.restore();
+    }
+
+    for (let i = 0; i < 4; i++) {
+      const ang = (i * Math.PI * 2) / 4 + 0.25;
+      g.save();
+      g.rotate(ang);
+      const grad = g.createLinearGradient(0, 0, 0, -15);
+      grad.addColorStop(0, pal.base);
+      grad.addColorStop(0.6, pal.mid);
+      grad.addColorStop(1, pal.light);
+      g.fillStyle = grad;
+      g.beginPath();
+      g.moveTo(0, 2);
+      g.bezierCurveTo(-9, -4, -8, -15, 0, -14);
+      g.bezierCurveTo(8, -15, 9, -4, 0, 2);
+      g.fill();
+      g.restore();
+    }
+
+    const coreGrad = g.createRadialGradient(0, -1, 1, 0, 0, 7);
+    coreGrad.addColorStop(0, pal.rim);
+    coreGrad.addColorStop(0.6, pal.light);
+    coreGrad.addColorStop(1, pal.base);
+    g.fillStyle = coreGrad;
+    g.beginPath();
+    g.arc(0, 0, 6.5, 0, Math.PI * 2);
+    g.fill();
+
+    g.strokeStyle = pal.base;
+    g.lineWidth = 1.2;
+    g.beginPath();
+    g.arc(0, 0, 3.6, 0.2, Math.PI * 1.65);
+    g.stroke();
+    return c;
+  });
+
+  const bc = document.createElement("canvas");
+  bc.width = 36;
+  bc.height = 42;
+  const bg = bc.getContext("2d");
+  bg.translate(18, 28);
+  bg.strokeStyle = "#245443";
+  bg.lineWidth = 2.2;
+  bg.beginPath();
+  bg.moveTo(0, 0);
+  bg.quadraticCurveTo(2, 6, 0, 12);
+  bg.stroke();
+  bg.fillStyle = "#1c4739";
+  bg.beginPath();
+  bg.ellipse(-6, 5, 5.5, 2.5, -0.5, 0, Math.PI * 2);
+  bg.ellipse(6, 6, 5.5, 2.5, 0.5, 0, Math.PI * 2);
+  bg.fill();
+  const budGrad = bg.createLinearGradient(0, -16, 0, 2);
+  budGrad.addColorStop(0, "#ffd3e6");
+  budGrad.addColorStop(0.5, "#d8507d");
+  budGrad.addColorStop(1, "#7c1939");
+  bg.fillStyle = budGrad;
+  bg.beginPath();
+  bg.moveTo(0, 2);
+  bg.bezierCurveTo(-9, -2, -7, -15, 0, -17);
+  bg.bezierCurveTo(7, -15, 9, -2, 0, 2);
+  bg.fill();
+  budSprite = bc;
+}
+
+const BACK_MEADOW_ROSES = Array.from({ length: 64 }, (_, i) => ({
+  yaw: (i / 64) * Math.PI * 2 + (Math.random() - 0.5) * 0.08,
+  depth: Math.random(),
+  spriteIdx: i % ROSE_PALETTES.length,
+  isBud: i % 5 === 0,
+  rot: (Math.random() - 0.5) * 0.6
+})).sort((a, b) => a.depth - b.depth);
+
+const FRONT_MEADOW_ROSES = [
+  { x: 0.03, y: 40, s: 0.92, idx: 0, bud: false },
+  { x: 0.08, y: 58, s: 1.08, idx: 1, bud: false },
+  { x: 0.13, y: 46, s: 0.80, idx: 3, bud: true },
+  { x: 0.16, y: 74, s: 1.14, idx: 2, bud: false },
+  { x: 0.22, y: 54, s: 0.96, idx: 1, bud: false },
+  { x: 0.27, y: 78, s: 1.05, idx: 0, bud: false },
+  { x: 0.32, y: 63, s: 0.84, idx: 3, bud: false },
+  { x: 0.36, y: 82, s: 0.94, idx: 2, bud: false },
+  { x: 0.41, y: 76, s: 0.78, idx: 1, bud: true },
+  { x: 0.45, y: 86, s: 0.86, idx: 0, bud: false },
+  { x: 0.51, y: 88, s: 0.82, idx: 3, bud: false },
+  { x: 0.56, y: 84, s: 0.88, idx: 1, bud: false },
+  { x: 0.61, y: 75, s: 0.76, idx: 2, bud: true },
+  { x: 0.65, y: 81, s: 0.96, idx: 0, bud: false },
+  { x: 0.70, y: 62, s: 0.86, idx: 1, bud: false },
+  { x: 0.75, y: 77, s: 1.08, idx: 3, bud: false },
+  { x: 0.80, y: 53, s: 0.95, idx: 2, bud: false },
+  { x: 0.85, y: 73, s: 1.15, idx: 0, bud: false },
+  { x: 0.89, y: 45, s: 0.82, idx: 1, bud: true },
+  { x: 0.94, y: 58, s: 1.06, idx: 3, bud: false },
+  { x: 0.98, y: 42, s: 0.90, idx: 2, bud: false }
+];
+
+const GARDEN_FIREFLIES = Array.from({ length: 18 }, () => ({
+  x: Math.random(),
+  baseY: 0.72 + Math.random() * 0.22,
+  phase: Math.random() * Math.PI * 2,
+  speed: 0.6 + Math.random() * 0.9,
+  r: 1.2 + Math.random() * 1.8,
+  color: Math.random() < 0.55 ? "#ffe066" : "#fedaf4"
+}));
+
+let starChibiBubbleTimer = null;
+
+function loadStarWishes() {
+  try {
+    const raw = localStorage.getItem(STAR_WISHES_KEY);
+    if (!raw) return [...STAR_STARTERS];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) && parsed.length ? parsed : [...STAR_STARTERS];
+  } catch (e) {
+    return [...STAR_STARTERS];
+  }
+}
+
+function saveStarWishes() {
+  localStorage.setItem(STAR_WISHES_KEY, JSON.stringify(starWishes));
+  updateStarCountBadge();
+}
+
+function updateStarCountBadge() {
+  const el = document.getElementById("starCountBadge");
+  if (el) el.textContent = starWishes.length;
+}
+
+function syncStarChibiVisual() {
+  const st = getStageInfo(state.day);
+  const img = document.getElementById("starChibiImg");
+  const ageLabel = document.getElementById("starAgeLabel");
+  if (ageLabel) ageLabel.textContent = st.ageBadge;
+  if (img && st.imgs && st.imgs.normal) {
+    if (img.getAttribute("src") !== st.imgs.normal) {
+      img.src = st.imgs.normal;
+    }
+  }
+}
+
+function enterStarGardenPage() {
+  syncStarChibiVisual();
+  updateStarCountBadge();
+  initStarGardenCanvas();
+  if (!state.starRulesSeen) {
+    showStarRulesModal(true);
+  }
+}
+
+function showStarRulesModal(isFirstEntry = false) {
+  showModal(`
+    <div>
+      <div style="text-align:center; font-size:36px; margin-bottom:4px;">🌹✨</div>
+      <h2 style="margin:0 0 10px; font-size:19px; text-align:center;">玫瑰星海 · 规则说明</h2>
+      <div class="card card-blue" style="font-size:13px; line-height:1.75; margin-bottom:12px;">
+        <div>🌌 <b>小王子的玫瑰与星空：</b></div>
+        <div style="color:var(--ink-soft); margin-bottom:6px;">
+          这是一个专属于当归的虚构星海花园——站在下方玫瑰花海里仰望夜空的小人，会<b>实时同步你在「陪他长大」养成的当前年龄</b>喔！
+        </div>
+        <div>🌠 <b>留言化作天上的星：</b></div>
+        <div style="color:var(--ink-soft); margin-bottom:6px;">
+          写下一句想说的话（可选择<b>匿名</b>、填上名字，并挑选<b>桂花或茉莉头像</b>，不选则由电脑自动配对），送出后留言里的一个字会化作流星飞向夜空，成为一颗真正属于你的闪烁星星！
+        </div>
+        <div>🔭 <b>360° 环绕与找星星：</b></div>
+        <div style="color:var(--ink-soft);">
+          手指左右上下滑动可以 <b>360° 转动星空视角</b>；轻点发光的星星即可阅读里面的话，留言多时也可以用上方的<b>「🔭 找星星」</b>或<b>「🎲 随机摘星」</b>直接飞往目标星辰！
+        </div>
+      </div>
+      <button class="btn btn-pink btn-block" onclick="confirmStarRules(${isFirstEntry})">
+        ${isFirstEntry ? "✨ 进入玫瑰星海" : "我知道了"}
+      </button>
+    </div>
+  `);
+}
+
+function confirmStarRules(isFirstEntry) {
+  state.starRulesSeen = true;
+  saveState();
+  closeModal();
+  if (isFirstEntry) {
+    showStarChibiQuote("今晚的星空好安静，一起看星星吧 ✨");
+  }
+}
+
+function tapStarChibi() {
+  sfxPat();
+  const st = getStageInfo(state.day);
+  const lines = [
+    `（${st.ageBadge}抬头数着天上的星星…）`,
+    "每一颗亮晶晶的星星里，都藏着一句温柔的话呢 ✨",
+    "玫瑰花海在晚上也好香呀～🌹",
+    "天上的星星多起来，整片夜空都亮堂堂的！"
+  ];
+  showStarChibiQuote(lines[Math.floor(Math.random() * lines.length)]);
+}
+
+function showStarChibiQuote(msg) {
+  const b = document.getElementById("starChibiBubble");
+  if (!b) return;
+  b.textContent = msg;
+  b.classList.add("show");
+  clearTimeout(starChibiBubbleTimer);
+  starChibiBubbleTimer = setTimeout(() => b.classList.remove("show"), 3200);
+}
+
+function toggleStarAnon() {
+  starAnonMode = !starAnonMode;
+  const btn = document.getElementById("starAnonBtn");
+  const input = document.getElementById("starAuthorInput");
+  btn.classList.toggle("active", starAnonMode);
+  btn.textContent = starAnonMode ? "🎭 匿名：开" : "🎭 匿名：关";
+  input.disabled = starAnonMode;
+  input.placeholder = starAnonMode ? "已开启匿名（显示：匿名小当家）" : "输入你的名字";
+}
+
+function selectStarAvatar(choice) {
+  starSelectedAvatar = choice;
+  document.querySelectorAll("#starAvatarPicker .avatar-opt-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.avatar === choice);
+  });
+}
+
+function wrapAngle(a) {
+  while (a > Math.PI) a -= Math.PI * 2;
+  while (a < -Math.PI) a += Math.PI * 2;
+  return a;
+}
+
+function projectStar(yaw, pitch, w, h) {
+  const dy = wrapAngle(yaw - camYaw);
+  const cp = Math.cos(pitch);
+  const sp = Math.sin(pitch);
+
+  const x1 = cp * Math.sin(dy);
+  const y1 = sp;
+  const z1 = cp * Math.cos(dy);
+
+  const cCamP = Math.cos(camPitch);
+  const sCamP = Math.sin(camPitch);
+  const x2 = x1;
+  const y2 = y1 * cCamP - z1 * sCamP;
+  const z2 = y1 * sCamP + z1 * cCamP;
+
+  if (z2 <= 0.08) return null;
+  const fov = Math.min(w, h) * 0.96;
+  const sx = w * 0.5 + (x2 / z2) * fov;
+  const sy = h * 0.46 - (y2 / z2) * fov;
+  return { x: sx, y: sy, z: z2 };
+}
+
+function submitStarWish() {
+  const wishInput = document.getElementById("starWishInput");
+  const authorInput = document.getElementById("starAuthorInput");
+  const text = wishInput.value.trim();
+  if (!text) {
+    alert("先写下一句想对当归说的话吧～");
+    return;
+  }
+  const author = starAnonMode
+    ? "匿名小当家"
+    : (authorInput.value.trim() || "匿名小当家");
+  const isAnon = starAnonMode || !authorInput.value.trim();
+
+  const resolvedAvatar = pickRandomOrResolveFlower(starSelectedAvatar);
+
+  const cleanChars = text.replace(/[\s，。！？、,.!?~～…]/g, "");
+  const flyChar = (cleanChars[0] || text[0] || "星");
+
+  const now = new Date();
+  const timeStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+
+  const targetYaw = wrapAngle(camYaw + (Math.random() - 0.5) * 0.72);
+  const targetPitch = Math.max(0.24, Math.min(0.95, camPitch + 0.08 + Math.random() * 0.25));
+  const colors = ["#ffe066", "#fedaf4", "#c1ecfd"];
+
+  const newWish = {
+    id: "wish-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+    author,
+    avatar: resolvedAvatar,
+    anon: isAnon,
+    text,
+    char: flyChar,
+    yaw: targetYaw,
+    pitch: targetPitch,
+    color: colors[starWishes.length % colors.length],
+    time: timeStr
+  };
+
+  starWishes.unshift(newWish);
+  saveStarWishes();
+  trySyncStarWishCloud(newWish);
+
+  wishInput.value = "";
+  sfxStarChime();
+  highlightedStarId = newWish.id;
+  targetCamYaw = null;
+  targetCamPitch = null;
+  velYaw = 0;
+  velPitch = 0;
+
+  flyingWishAnim = {
+    wishId: newWish.id,
+    char: flyChar,
+    color: newWish.color,
+    startTime: performance.now(),
+    duration: 1850
+  };
+  showStarChibiQuote(`“${flyChar}”飞到天上变成新星星啦 ✨`);
+}
+
+async function trySyncStarWishCloud(wish) {
+  if (!isCloudEnabled()) return;
+  try {
+    await fetch(`${getSupabaseUrl()}/rest/v1/star_wishes`, {
+      method: "POST",
+      headers: {
+        "apikey": CLOUD_CONFIG.supabaseAnonKey,
+        "Authorization": `Bearer ${CLOUD_CONFIG.supabaseAnonKey}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        author: wish.author,
+        avatar: wish.avatar,
+        anon: wish.anon,
+        text: wish.text,
+        fly_char: wish.char,
+        yaw: wish.yaw,
+        pitch: wish.pitch,
+        color: wish.color
+      })
+    });
+  } catch (e) {}
+}
+
+async function tryLoadStarWishesCloud() {
+  if (!isCloudEnabled()) return;
+  try {
+    const res = await fetch(`${getSupabaseUrl()}/rest/v1/star_wishes?select=*&order=created_at.desc&limit=300`, {
+      headers: {
+        "apikey": CLOUD_CONFIG.supabaseAnonKey,
+        "Authorization": `Bearer ${CLOUD_CONFIG.supabaseAnonKey}`
+      }
+    });
+    if (!res.ok) return;
+    const rows = await res.json();
+    if (Array.isArray(rows) && rows.length) {
+      starWishes = rows.map(r => ({
+        id: "cloud-" + r.id,
+        author: r.author || "匿名小当家",
+        avatar: pickRandomOrResolveFlower(r.avatar, String(r.id) + (r.author || "")),
+        anon: Boolean(r.anon),
+        text: r.text,
+        char: r.fly_char || (r.text ? r.text[0] : "星"),
+        yaw: Number(r.yaw) || 0,
+        pitch: Number(r.pitch) || 0.45,
+        color: r.color || "#ffe066",
+        time: formatCloudTime(r.created_at)
+      }));
+      updateStarCountBadge();
+    }
+  } catch (e) {}
+}
+
+function drawFourPointStar(ctx, x, y, r, color, glowAlpha = 0.85) {
+  ctx.save();
+  const grad = ctx.createRadialGradient(x, y, 0, x, y, r * 3.4);
+  grad.addColorStop(0, color);
+  grad.addColorStop(0.35, color + "99");
+  grad.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.globalAlpha = glowAlpha;
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(x, y, r * 3.4, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  const inner = r * 0.34;
+  const outer = r * 1.45;
+  ctx.moveTo(x, y - outer);
+  ctx.lineTo(x + inner, y - inner);
+  ctx.lineTo(x + outer, y);
+  ctx.lineTo(x + inner, y + inner);
+  ctx.lineTo(x, y + outer);
+  ctx.lineTo(x - inner, y + inner);
+  ctx.lineTo(x - outer, y);
+  ctx.lineTo(x - inner, y - inner);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawSpriteRose(ctx, x, y, scale, spriteIdx, isBud, sway, rot = 0, alpha = 1) {
+  if (!roseSprites) return;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(x + sway * 1.8, y);
+  ctx.rotate(rot + sway * 0.04);
+  if (isBud && budSprite) {
+    const bw = 26 * scale;
+    const bh = 30 * scale;
+    ctx.drawImage(budSprite, -bw * 0.5, -bh * 0.72, bw, bh);
+  } else {
+    const spr = roseSprites[spriteIdx % roseSprites.length];
+    const sz = 34 * scale;
+    ctx.drawImage(spr, -sz * 0.5, -sz * 0.5, sz, sz);
+  }
+  ctx.restore();
+}
+
+function initStarGardenCanvas() {
+  createRoseSprites();
+  const canvas = document.getElementById("starGardenCanvas");
+  const frontCanvas = document.getElementById("starRosesFront");
+  const stage = document.getElementById("starStage");
+  if (!canvas || !frontCanvas || !stage) return;
+
+  function resizeBoth() {
+    const rect = stage.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(rect.width * dpr);
+    canvas.height = Math.floor(rect.height * dpr);
+    frontCanvas.width = Math.floor(rect.width * dpr);
+    frontCanvas.height = Math.floor(100 * dpr);
+  }
+  resizeBoth();
+
+  if (!starCanvasReady) {
+    starCanvasReady = true;
+    window.addEventListener("resize", resizeBoth);
+
+    canvas.addEventListener("pointerdown", e => {
+      isDraggingSky = true;
+      targetCamYaw = null;
+      targetCamPitch = null;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      lastPointerX = e.clientX;
+      lastPointerY = e.clientY;
+      dragMovedDist = 0;
+      velYaw = 0;
+      velPitch = 0;
+      canvas.setPointerCapture(e.pointerId);
+    });
+
+    canvas.addEventListener("pointermove", e => {
+      if (!isDraggingSky) return;
+      const dx = e.clientX - lastPointerX;
+      const dy = e.clientY - lastPointerY;
+      dragMovedDist += Math.hypot(dx, dy);
+      lastPointerX = e.clientX;
+      lastPointerY = e.clientY;
+
+      const yawStep = -dx * 0.0052;
+      const pitchStep = dy * 0.0042;
+      camYaw = wrapAngle(camYaw + yawStep);
+      camPitch = Math.max(0.06, Math.min(1.12, camPitch + pitchStep));
+
+      velYaw = yawStep * 0.7;
+      velPitch = pitchStep * 0.7;
+    });
+
+    const endDrag = e => {
+      if (!isDraggingSky) return;
+      isDraggingSky = false;
+      try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+      if (dragMovedDist < 9) {
+        const rect = canvas.getBoundingClientRect();
+        handleStarTap(e.clientX - rect.left, e.clientY - rect.top, rect.width, rect.height);
+      }
+    };
+    canvas.addEventListener("pointerup", endDrag);
+    canvas.addEventListener("pointercancel", () => { isDraggingSky = false; });
+
+    tryLoadStarWishesCloud();
+  }
+
+  if (!starAnimRunning) {
+    starAnimRunning = true;
+    requestAnimationFrame(renderStarLoop);
+  }
+}
+
+function handleStarTap(tapX, tapY, w, h) {
+  let closest = null;
+  let minDist = 28;
+  for (let i = 0; i < starWishes.length; i++) {
+    const wish = starWishes[i];
+    const p = projectStar(wish.yaw, wish.pitch, w, h);
+    if (!p) continue;
+    if (p.y > h * 0.78) continue;
+    const d = Math.hypot(p.x - tapX, p.y - tapY);
+    if (d < minDist) {
+      minDist = d;
+      closest = i;
+    }
+  }
+  if (closest !== null) {
+    sfxPat();
+    openWishCardModal(closest);
+  }
+}
+
+function renderStarLoop(now) {
+  const pageActive = document.getElementById("page-stars").classList.contains("active");
+  if (!pageActive) {
+    starAnimRunning = false;
+    return;
+  }
+
+  const canvas = document.getElementById("starGardenCanvas");
+  const frontCanvas = document.getElementById("starRosesFront");
+  if (!canvas || !frontCanvas) {
+    starAnimRunning = false;
+    return;
+  }
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = canvas.width / dpr;
+  const h = canvas.height / dpr;
+  const ctx = canvas.getContext("2d");
+  const fCtx = frontCanvas.getContext("2d");
+
+  if (targetCamYaw !== null && targetCamPitch !== null) {
+    const dy = wrapAngle(targetCamYaw - camYaw);
+    const dp = targetCamPitch - camPitch;
+    camYaw = wrapAngle(camYaw + dy * 0.11);
+    camPitch += dp * 0.11;
+    if (Math.abs(dy) < 0.008 && Math.abs(dp) < 0.008) {
+      camYaw = targetCamYaw;
+      camPitch = targetCamPitch;
+      targetCamYaw = null;
+      targetCamPitch = null;
+    }
+  } else if (!isDraggingSky) {
+    camYaw = wrapAngle(camYaw + velYaw + 0.00045);
+    camPitch = Math.max(0.06, Math.min(1.12, camPitch + velPitch));
+    velYaw *= 0.93;
+    velPitch *= 0.93;
+  }
+
+  const t = now * 0.001;
+  ctx.save();
+  ctx.scale(dpr, dpr);
+
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+  skyGrad.addColorStop(0, "#091024");
+  skyGrad.addColorStop(0.45, "#192647");
+  skyGrad.addColorStop(0.75, "#2f2c52");
+  skyGrad.addColorStop(1, "#411f3b");
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, w, h);
+
+  const nebX1 = w * 0.5 + Math.sin(camYaw + 0.4) * w * 0.45;
+  const nebY1 = h * 0.28 + (camPitch - 0.35) * 90;
+  const neb1 = ctx.createRadialGradient(nebX1, nebY1, 10, nebX1, nebY1, w * 0.55);
+  neb1.addColorStop(0, "rgba(133, 197, 229, 0.16)");
+  neb1.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = neb1;
+  ctx.fillRect(0, 0, w, h);
+
+  const nebX2 = w * 0.5 + Math.sin(camYaw + 2.6) * w * 0.45;
+  const nebY2 = h * 0.42 + (camPitch - 0.35) * 70;
+  const neb2 = ctx.createRadialGradient(nebX2, nebY2, 10, nebX2, nebY2, w * 0.52);
+  neb2.addColorStop(0, "rgba(243, 166, 219, 0.15)");
+  neb2.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = neb2;
+  ctx.fillRect(0, 0, w, h);
+
+  for (let i = 0; i < AMBIENT_STARS.length; i++) {
+    const s = AMBIENT_STARS[i];
+    const p = projectStar(s.yaw, s.pitch, w, h);
+    if (!p || p.x < -10 || p.x > w + 10 || p.y < -10 || p.y > h * 0.82) continue;
+    const tw = 0.4 + 0.6 * Math.abs(Math.sin(t * s.speed * 45 + s.phase));
+    ctx.globalAlpha = tw;
+    ctx.fillStyle = s.tint;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, s.size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  const projectedWishes = [];
+  for (let i = 0; i < starWishes.length; i++) {
+    const wish = starWishes[i];
+    if (flyingWishAnim && flyingWishAnim.wishId === wish.id && (now - flyingWishAnim.startTime) < flyingWishAnim.duration * 0.85) {
+      continue;
+    }
+    const p = projectStar(wish.yaw, wish.pitch, w, h);
+    if (!p || p.x < -25 || p.x > w + 25 || p.y < -25 || p.y > h * 0.78) continue;
+    projectedWishes.push({ wish, p, distCenter: Math.hypot(p.x - w * 0.5, p.y - h * 0.38) });
+  }
+
+  ctx.strokeStyle = "rgba(193, 236, 253, 0.14)";
+  ctx.lineWidth = 1;
+  for (let i = 0; i < projectedWishes.length && i < 24; i++) {
+    for (let j = i + 1; j < projectedWishes.length && j < 24; j++) {
+      const a = projectedWishes[i].p;
+      const b = projectedWishes[j].p;
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d < 92) {
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
+    }
+  }
+
+  for (let i = 0; i < projectedWishes.length; i++) {
+    const { wish, p } = projectedWishes[i];
+    const isHl = wish.id === highlightedStarId;
+    const pulse = 1 + 0.18 * Math.sin(t * 2.8 + i);
+    const radius = (isHl ? 7.2 : 4.6) * pulse;
+    drawFourPointStar(ctx, p.x, p.y, radius, wish.color, isHl ? 1 : 0.82);
+
+    if (isHl) {
+      ctx.save();
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 16 + Math.sin(t * 4) * 2, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  if (projectedWishes.length) {
+    projectedWishes.sort((a, b) => a.distCenter - b.distCenter);
+    const focus = projectedWishes[0];
+    if (focus.distCenter < 110) {
+      const snippet = focus.wish.text.length > 10 ? focus.wish.text.slice(0, 10) + "…" : focus.wish.text;
+      ctx.save();
+      ctx.font = "700 11px sans-serif";
+      const label = `✦ ${snippet}`;
+      const tw = ctx.measureText(label).width + 14;
+      const bx = Math.max(8, Math.min(w - tw - 8, focus.p.x - tw * 0.5));
+      const by = Math.max(44, focus.p.y - 28);
+      ctx.fillStyle = "rgba(18, 25, 50, 0.72)";
+      ctx.strokeStyle = "rgba(254, 218, 244, 0.55)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, tw, 20, 10);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#fff";
+      ctx.fillText(label, bx + 7, by + 13.5);
+      ctx.restore();
+    }
+  }
+
+  if (flyingWishAnim) {
+    const elapsed = now - flyingWishAnim.startTime;
+    const prog = elapsed / flyingWishAnim.duration;
+    const targetWish = starWishes.find(s => s.id === flyingWishAnim.wishId);
+    const dest = targetWish ? projectStar(targetWish.yaw, targetWish.pitch, w, h) : { x: w * 0.5, y: h * 0.3 };
+    const dx = dest ? dest.x : w * 0.5;
+    const dy = dest ? dest.y : h * 0.3;
+
+    if (prog >= 1) {
+      flyingWishAnim = null;
+    } else {
+      const startX = w * 0.5;
+      const startY = h * 0.72;
+      const ease = 1 - Math.pow(1 - Math.min(1, prog / 0.85), 3);
+      const arcX = startX + (dx - startX) * ease + Math.sin(ease * Math.PI) * 26;
+      const arcY = startY + (dy - startY) * ease - Math.sin(ease * Math.PI) * 28;
+
+      ctx.save();
+      if (prog < 0.45) {
+        const charAlpha = 1 - prog * 0.9;
+        ctx.globalAlpha = Math.max(0.25, charAlpha);
+        ctx.font = "900 26px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.shadowColor = flyingWishAnim.color;
+        ctx.shadowBlur = 16;
+        ctx.fillStyle = "#fff";
+        ctx.fillText(flyingWishAnim.char, arcX, arcY);
+      } else if (prog < 0.85) {
+        ctx.strokeStyle = flyingWishAnim.color;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(arcX, arcY);
+        ctx.lineTo(arcX - (dx - startX) * 0.12, arcY - (dy - startY) * 0.12);
+        ctx.stroke();
+        drawFourPointStar(ctx, arcX, arcY, 6.5, flyingWishAnim.color, 1);
+      } else {
+        const burstP = (prog - 0.85) / 0.15;
+        ctx.globalAlpha = 1 - burstP;
+        ctx.strokeStyle = flyingWishAnim.color;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(dx, dy, 8 + burstP * 26, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
+  const horizonY = h * 0.78 + (camPitch - 0.36) * 26;
+
+  const mistGrad = ctx.createLinearGradient(0, horizonY - 26, 0, horizonY + 28);
+  mistGrad.addColorStop(0, "rgba(254, 218, 244, 0)");
+  mistGrad.addColorStop(0.55, "rgba(243, 166, 219, 0.14)");
+  mistGrad.addColorStop(1, "rgba(18, 36, 32, 0)");
+  ctx.fillStyle = mistGrad;
+  ctx.fillRect(0, horizonY - 26, w, 54);
+
+  const backHillGrad = ctx.createLinearGradient(0, horizonY - 6, 0, h);
+  backHillGrad.addColorStop(0, "#1c3831");
+  backHillGrad.addColorStop(0.45, "#132924");
+  backHillGrad.addColorStop(1, "#0b1715");
+  ctx.fillStyle = backHillGrad;
+  ctx.beginPath();
+  ctx.moveTo(0, horizonY + 6);
+  for (let x = 0; x <= w; x += 18) {
+    const wave = Math.sin(x * 0.02 + camYaw * 2.0) * 6 + Math.cos(x * 0.045 - camYaw * 1.4) * 3;
+    ctx.lineTo(x, horizonY + wave);
+  }
+  ctx.lineTo(w, h);
+  ctx.lineTo(0, h);
+  ctx.closePath();
+  ctx.fill();
+
+  for (let i = 0; i < BACK_MEADOW_ROSES.length; i++) {
+    const r = BACK_MEADOW_ROSES[i];
+    const rel = wrapAngle(r.yaw - camYaw);
+    if (Math.abs(rel) > 1.25) continue;
+    const rx = w * 0.5 + (rel / 1.08) * (w * 0.62);
+    const ry = horizonY + 5 + r.depth * 34 + Math.sin(rx * 0.02 + camYaw * 2.0) * 4;
+    const scale = 0.44 + r.depth * 0.48;
+    const alpha = 0.65 + r.depth * 0.35;
+    const sway = Math.sin(t * 1.5 + i);
+    drawSpriteRose(ctx, rx, ry, scale, r.spriteIdx, r.isBud, sway, r.rot, alpha);
+  }
+
+  for (let i = 0; i < GARDEN_FIREFLIES.length; i++) {
+    const ff = GARDEN_FIREFLIES[i];
+    const fx = ((ff.x * w - camYaw * 55) % w + w) % w;
+    const fy = (ff.baseY * h) - ((t * 14 * ff.speed + ff.phase * 10) % 44);
+    const fa = Math.sin(((t * ff.speed + ff.phase) % Math.PI));
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, fa * 0.8);
+    ctx.fillStyle = ff.color;
+    ctx.shadowColor = ff.color;
+    ctx.shadowBlur = 8;
+    ctx.beginPath();
+    ctx.arc(fx, fy, ff.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  ctx.restore();
+
+  const fw = frontCanvas.width / dpr;
+  const fh = frontCanvas.height / dpr;
+  fCtx.clearRect(0, 0, frontCanvas.width, frontCanvas.height);
+  fCtx.save();
+  fCtx.scale(dpr, dpr);
+
+  const bushGrad = fCtx.createLinearGradient(0, 36, 0, fh);
+  bushGrad.addColorStop(0, "rgba(22, 52, 43, 0.92)");
+  bushGrad.addColorStop(1, "rgba(10, 22, 20, 0.98)");
+  fCtx.fillStyle = bushGrad;
+  fCtx.beginPath();
+  fCtx.moveTo(0, fh);
+  fCtx.lineTo(0, 48);
+  fCtx.bezierCurveTo(fw * 0.22, 34, fw * 0.36, 72, fw * 0.5, 76);
+  fCtx.bezierCurveTo(fw * 0.64, 72, fw * 0.78, 34, fw, 48);
+  fCtx.lineTo(fw, fh);
+  fCtx.closePath();
+  fCtx.fill();
+
+  FRONT_MEADOW_ROSES.forEach((fr, idx) => {
+    const px = ((fr.x * fw - camYaw * 24) % (fw + 36) + (fw + 36)) % (fw + 36) - 18;
+    const sway = Math.sin(t * 1.65 + idx * 0.7);
+    drawSpriteRose(fCtx, px, fr.y, fr.s * 0.92, fr.idx, fr.bud, sway, (idx % 3 - 1) * 0.14, 1);
+  });
+
+  fCtx.restore();
+
+  requestAnimationFrame(renderStarLoop);
+}
+
+/* ★ 弹窗正中央改为显示「桂花 / 茉莉」大头像 */
+function openWishCardModal(index) {
+  if (!starWishes.length) return;
+  const idx = ((index % starWishes.length) + starWishes.length) % starWishes.length;
+  const wish = starWishes[idx];
+  const flowerType = pickRandomOrResolveFlower(wish.avatar, wish.id + wish.author);
+  highlightedStarId = wish.id;
+
+  showModal(`
+    <div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span class="badge-114">✨ 第 ${idx + 1} / ${starWishes.length} 颗星</span>
+        <span style="font-size:11px; color:var(--ink-soft);">${escapeHtml(wish.time || "")}</span>
+      </div>
+
+      <div style="text-align:center; padding:6px 0 2px;">
+        <div style="display:inline-flex; flex-direction:column; align-items:center; gap:6px;">
+          ${getFlowerAvatarHtml(flowerType, 68)}
+          <div style="font-size:13px; font-weight:900; color:var(--ink);">${escapeHtml(wish.author)}</div>
+          <span style="font-size:11px; font-weight:800; color:var(--blue-dark); background:var(--blue-light); border:1.5px solid var(--border); border-radius:999px; padding:1px 9px;">
+            ✦ 化星字：${escapeHtml(wish.char || "星")}
+          </span>
+        </div>
+      </div>
+
+      <div class="card card-blue" style="margin:10px 0 12px; font-size:14px; line-height:1.7; word-break:break-word; text-align:center;">
+        “${escapeHtml(wish.text)}”
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+        <button class="btn btn-blue" style="padding:8px;" onclick="focusStarAndOpen(${idx - 1})">⬅️ 上一颗星</button>
+        <button class="btn btn-pink" style="padding:8px;" onclick="focusStarAndOpen(${idx + 1})">下一颗星 ➡️</button>
+      </div>
+      <button class="btn btn-block" onclick="closeModal()">回到星空</button>
+    </div>
+  `);
+}
+
+function focusStarAndOpen(index) {
+  if (!starWishes.length) return;
+  const idx = ((index % starWishes.length) + starWishes.length) % starWishes.length;
+  const wish = starWishes[idx];
+  targetCamYaw = wish.yaw;
+  targetCamPitch = Math.max(0.15, Math.min(1.05, wish.pitch));
+  openWishCardModal(idx);
+}
+
+function pickRandomStar() {
+  if (!starWishes.length) return alert("天空里还没有星星，快来写下第一颗吧！");
+  const idx = Math.floor(Math.random() * starWishes.length);
+  const wish = starWishes[idx];
+  sfxStarChime();
+  highlightedStarId = wish.id;
+  targetCamYaw = wish.yaw;
+  targetCamPitch = Math.max(0.15, Math.min(1.05, wish.pitch));
+  setTimeout(() => openWishCardModal(idx), 420);
+}
+
+function openStarDirectoryModal() {
+  showModal(`
+    <div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 style="margin:0; font-size:17px;">🔭 星海祝福目录</h3>
+        <span class="badge-114">共 ${starWishes.length} 颗</span>
+      </div>
+      <input type="text" class="input" id="starSearchInput" style="margin-bottom:10px;"
+             placeholder="🔍 输入关键词或昵称搜寻星星…" oninput="renderStarDirectoryList()" />
+      <div id="starDirList" style="max-height:320px; overflow-y:auto;"></div>
+      <button class="btn btn-block" style="margin-top:10px;" onclick="closeModal()">关闭</button>
+    </div>
+  `);
+  renderStarDirectoryList();
+}
+
+function renderStarDirectoryList() {
+  const box = document.getElementById("starDirList");
+  const kw = (document.getElementById("starSearchInput")?.value || "").trim().toLowerCase();
+  if (!box) return;
+
+  const filtered = starWishes
+    .map((w, idx) => ({ w, idx }))
+    .filter(({ w }) => !kw || w.text.toLowerCase().includes(kw) || w.author.toLowerCase().includes(kw));
+
+  if (!filtered.length) {
+    box.innerHTML = `<p style="text-align:center; font-size:13px; color:var(--ink-soft); padding:16px 0;">没有找到符合的星星哦～</p>`;
+    return;
+  }
+
+  box.innerHTML = filtered.map(({ w, idx }) => {
+    const fl = pickRandomOrResolveFlower(w.avatar, w.id + w.author);
+    return `
+      <div class="star-dir-item">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+          <span class="author-with-avatar" style="font-weight:900; font-size:12.5px; color:var(--blue-dark);">
+            ${getFlowerAvatarHtml(fl, 26)}
+            <span>${escapeHtml(w.author)}</span>
+            <span style="font-size:10.5px; color:var(--pink-dark);">✦${escapeHtml(w.char || "星")}</span>
+          </span>
+          <span style="font-size:10.5px; color:var(--ink-soft);">${escapeHtml(w.time || "")}</span>
+        </div>
+        <div style="font-size:12.5px; line-height:1.5; margin-bottom:6px; word-break:break-word;">${escapeHtml(w.text)}</div>
+        <button class="mini-btn" style="width:100%; background:var(--blue-light);" onclick="flyToStarFromDirectory(${idx})">
+          🔭 飞向这颗星
+        </button>
+      </div>
+    `;
+  }).join("");
+}
+
+function flyToStarFromDirectory(idx) {
+  const wish = starWishes[idx];
+  if (!wish) return;
+  closeModal();
+  sfxStarChime();
+  highlightedStarId = wish.id;
+  targetCamYaw = wish.yaw;
+  targetCamPitch = Math.max(0.15, Math.min(1.05, wish.pitch));
+  setTimeout(() => openWishCardModal(idx), 520);
+}
+
+/* ============================================================================
+   5. 管理员登入系统 + 留言回报 & MP3 投稿箱
 ============================================================================ */
 let pendingAudioFile = null;
+let fbSelectedAvatar = "auto";
 const sessionAudioMap = new Map();
 let adminFilter = "all";
 let cloudFeedbacks = [];
 let cloudLoading = false;
+
+function selectFbAvatar(choice) {
+  fbSelectedAvatar = choice;
+  document.querySelectorAll("#fbAvatarPicker .avatar-opt-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.avatar === choice);
+  });
+}
 
 let adminSession = loadAdminSession();
 function loadAdminSession() {
@@ -2408,6 +3926,7 @@ const DEFAULT_FEEDBACK = [
     id: "init-1",
     type: "music",
     author: "站长小当家",
+    avatar: "osmanthus",
     time: "置顶说明",
     text: "如果大家手上有与当归相关的好听歌曲、翻唱或纯音乐想放进网站背景歌单，欢迎留言写下歌名，或直接上传 MP3！",
     file_name: "",
@@ -2588,6 +4107,7 @@ async function submitFeedback() {
     return alert("请写下留言内容，或先选择一个 MP3 文件再发送哦！");
   }
 
+  const resolvedAvatar = pickRandomOrResolveFlower(fbSelectedAvatar);
   const btn = document.getElementById("fbSubmitBtn");
   btn.disabled = true;
   btn.textContent = "⏳ 正在发送给管理员...";
@@ -2631,6 +4151,7 @@ async function submitFeedback() {
         body: JSON.stringify({
           type,
           author,
+          avatar: resolvedAvatar,
           text: finalText,
           file_name: fileName,
           file_url: fileUrl,
@@ -2642,7 +4163,7 @@ async function submitFeedback() {
       }
 
       const myList = getMySentFeedbacks();
-      myList.unshift({ id, type, author, time: timeStr, text: finalText, file_name: fileName, file_url: fileUrl, resolved: false });
+      myList.unshift({ id, type, author, avatar: resolvedAvatar, time: timeStr, text: finalText, file_name: fileName, file_url: fileUrl, resolved: false });
       localStorage.setItem(MY_SENT_KEY, JSON.stringify(myList.slice(0, 20)));
 
       if (adminSession.loggedIn) {
@@ -2661,6 +4182,7 @@ async function submitFeedback() {
         id,
         type,
         author,
+        avatar: resolvedAvatar,
         time: timeStr,
         text: finalText,
         file_name: fileName,
@@ -2824,6 +4346,7 @@ function renderFeedbacks() {
     const fileName = item.file_name || item.fileName || "";
     const fileUrl = item.file_url || sessionAudioMap.get(item.id) || "";
     const timeDisplay = item.time || formatCloudTime(item.created_at);
+    const fl = pickRandomOrResolveFlower(item.avatar, String(item.id) + (item.author || ""));
     const downloadUrl = (item.file_url && item.file_url.includes("http"))
       ? `${item.file_url}?download=${encodeURIComponent(fileName || "audio.mp3")}`
       : fileUrl;
@@ -2871,8 +4394,11 @@ function renderFeedbacks() {
         </div>
         <div style="font-size:13px; line-height:1.55; word-break:break-word;">${escapeHtml(item.text)}</div>
         ${audioHtml}
-        <div style="font-size:11px; font-weight:800; color:var(--ink-soft); text-align:right; margin-top:6px;">
-          —— ${escapeHtml(item.author)}
+        <div style="display:flex; justify-content:flex-end; align-items:center; margin-top:8px;">
+          <span class="author-with-avatar" style="font-size:11.5px; font-weight:800; color:var(--ink-soft);">
+            ${getFlowerAvatarHtml(fl, 24)}
+            <span>${escapeHtml(item.author)}</span>
+          </span>
         </div>
         ${adminActionsHtml}
       </div>
@@ -2932,8 +4458,11 @@ function fireConfetti() {
 }
 
 /* 初始化 */
+preloadAllStageImages();
+initPickerMiniFlowers();
 renderGameUI();
 renderFeedbacks();
+updateStarCountBadge();
 </script>
 </body>
 </html>
