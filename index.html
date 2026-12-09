@@ -1,0 +1,2441 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>当归生日快乐</title>
+  <style>
+    :root {
+      /* 应援色：灰蓝 + 雾玫瑰 + 奶油游戏底色 */
+      --blue-light: #d8f3fe;
+      --blue: #c1ecfd;
+      --blue-mid: #85c5e5;
+      --blue-dark: #4b7d9b;
+      --pink-light: #fff0fa;
+      --pink: #fedaf4;
+      --pink-mid: #f3a6db;
+      --pink-dark: #b9609c;
+      --cream: #fffdf8;
+      --ink: #3c4a5c;
+      --ink-soft: #6f7f94;
+      --border: #556880;
+      --shadow: 0 5px 0 rgba(85, 104, 128, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: linear-gradient(155deg, var(--blue-light) 0%, #f6f9ff 50%, var(--pink-light) 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    /* 手机游戏机框架 */
+    .app-shell {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100vh;
+      background: var(--cream);
+      position: relative;
+      padding-bottom: 84px;
+      box-shadow: 0 0 36px rgba(75, 125, 155, 0.18);
+      overflow-x: hidden;
+    }
+
+    @media (min-width: 500px) {
+      body { padding: 18px 0; }
+      .app-shell {
+        min-height: calc(100vh - 36px);
+        border-radius: 28px;
+        border: 3px solid var(--border);
+        overflow: hidden;
+      }
+    }
+
+    /* 顶部状态栏 */
+    .topbar {
+      background: linear-gradient(90deg, var(--blue) 0%, var(--pink) 100%);
+      padding: 12px 16px;
+      border-bottom: 2.5px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .brand {
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      user-select: none;
+    }
+    .badge-114 {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 12px;
+      color: var(--pink-dark);
+      font-weight: 800;
+    }
+    .sound-toggle {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--ink);
+    }
+
+    /* 页面容器 */
+    .page {
+      display: none;
+      padding: 16px;
+      animation: fadeUp 0.25s ease;
+    }
+    .page.active { display: block; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 通用卡片与按钮 */
+    .card {
+      background: #fff;
+      border: 2.5px solid var(--border);
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .card-blue { background: linear-gradient(180deg, #f0faff 0%, #fff 100%); }
+    .card-pink { background: linear-gradient(180deg, #fff5fc 0%, #fff 100%); }
+
+    .btn {
+      border: 2.5px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      color: var(--ink);
+      background: #fff;
+      box-shadow: 0 3px 0 var(--border);
+      transition: transform 0.08s, box-shadow 0.08s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    .btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 0 0 var(--border);
+    }
+    .btn-blue { background: var(--blue); }
+    .btn-pink { background: var(--pink); }
+    .btn-grad { background: linear-gradient(90deg, var(--blue) 0%, var(--pink) 100%); }
+    .btn-block { width: 100%; }
+
+    .input {
+      width: 100%;
+      border: 2px solid #cbd6e2;
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 13px;
+      outline: none;
+      font-family: inherit;
+    }
+    .input:focus { border-color: var(--blue-dark); }
+
+    /* 1. 首页 */
+    .hero-frame {
+      background: linear-gradient(135deg, var(--blue) 0%, var(--pink) 100%);
+      border: 2.5px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .photo-box {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #fff;
+      border: 2.5px solid var(--border);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 12px;
+      position: relative;
+    }
+    .photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 25%;
+      display: block;
+    }
+    .photo-fallback {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .hero-title {
+      font-size: 22px;
+      font-weight: 900;
+      margin: 4px 0;
+    }
+    .hero-sub {
+      font-size: 13px;
+      color: var(--ink-soft);
+      margin: 0;
+    }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .menu-tile {
+      border: 2.5px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 12px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--border);
+      transition: transform 0.1s;
+    }
+    .menu-tile:active { transform: translateY(3px); box-shadow: none; }
+    .menu-tile .icon { font-size: 30px; display: block; margin-bottom: 6px; }
+    .menu-tile .name { font-weight: 800; font-size: 15px; display: block; }
+    .menu-tile .desc { font-size: 11px; color: var(--ink-soft); margin-top: 3px; display: block; }
+
+    /* 2. 个人资料（圆头框） + 打卡盘 + 故事 */
+    .profile-avatar {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      border: 2.5px solid var(--border);
+      background: var(--blue);
+      box-shadow: 0 3px 0 rgba(85, 104, 128, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .profile-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .profile-kv {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .kv-item {
+      background: #f8fbff;
+      border: 1.5px solid #d5e4f0;
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+    .kv-label { color: var(--ink-soft); display: block; font-size: 11px; }
+    .kv-val { font-weight: 800; font-size: 13px; }
+
+    .checkin-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .checkin-item {
+      border: 2px solid #d5e4f0;
+      background: #f8fcff;
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+    .checkin-item.ongoing {
+      border-color: var(--pink-mid);
+      background: #fff7fc;
+    }
+    .checkin-item.tbc {
+      border-style: dashed;
+      background: #fafafa;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-soft);
+      padding: 8px;
+    }
+    .checkin-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .checkin-date {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink-soft);
+    }
+    .checkin-status {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #e9fbf0;
+      color: #38754b;
+    }
+    .checkin-status.active {
+      background: var(--pink);
+      color: var(--pink-dark);
+    }
+    .checkin-title {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+    .checkin-reward {
+      font-size: 12px;
+      color: var(--blue-dark);
+      font-weight: 700;
+      margin-top: 3px;
+    }
+
+    .story-quote {
+      background: #fff;
+      border: 2px dashed var(--blue-mid);
+      border-radius: 16px;
+      padding: 14px;
+      font-size: 13.5px;
+      line-height: 1.85;
+      color: var(--ink);
+    }
+
+    /* 3. 陪他长大 */
+    .status-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+    .stat-pill {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 2px;
+      text-align: center;
+      font-size: 10px;
+    }
+    .stat-pill b {
+      display: block;
+      font-size: 12px;
+      color: var(--blue-dark);
+      margin-top: 2px;
+    }
+
+    .stage-screen {
+      background: linear-gradient(180deg, #e7f7ff 0%, #fff4fb 100%);
+      border: 3px solid var(--border);
+      border-radius: 22px;
+      padding: 14px;
+      position: relative;
+      text-align: center;
+      box-shadow: inset 0 4px 12px rgba(133, 197, 229, 0.25), var(--shadow);
+      margin-bottom: 12px;
+      min-height: 295px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+    .stage-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 800;
+      gap: 6px;
+    }
+    .stage-header-right {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+    .stage-tag {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 9px;
+      cursor: default;
+    }
+    .stage-tag.btn-like { cursor: pointer; }
+    .stage-tag.mood-angry { background: #ffe3e3; color: #b92b2b; border-color: #b92b2b; }
+    .stage-tag.mood-cry { background: #e3f0ff; color: #2b5cb9; border-color: #2b5cb9; }
+
+    .speech-bubble {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-block;
+      margin: 6px auto 0;
+      max-width: 92%;
+      box-shadow: 0 3px 0 rgba(85,104,128,0.12);
+      min-height: 32px;
+    }
+
+    .chibi-stage-row {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      position: relative;
+      margin: 4px 0;
+    }
+    .chibi-wrap {
+      position: relative;
+      width: 175px;
+      height: 185px;
+      user-select: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .chibi-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 16px;
+      transition: transform 0.15s ease;
+      display: block;
+    }
+    .chibi-svg {
+      width: 150px;
+      height: 155px;
+      transition: transform 0.15s ease;
+    }
+    .chibi-wrap.bounce .chibi-img,
+    .chibi-wrap.bounce .chibi-svg { animation: chibiBounce 0.35s ease; }
+    .chibi-wrap.wobble .chibi-img,
+    .chibi-wrap.wobble .chibi-svg { animation: chibiWobble 0.35s ease; }
+    .chibi-wrap.shake .chibi-img,
+    .chibi-wrap.shake .chibi-svg { animation: chibiShake 0.4s ease; }
+    @keyframes chibiBounce {
+      0%, 100% { transform: scale(1); }
+      40% { transform: scale(1.08, 0.92) translateY(4px); }
+      70% { transform: scale(0.96, 1.05) translateY(-6px); }
+    }
+    @keyframes chibiWobble {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-6deg); }
+      75% { transform: rotate(6deg); }
+    }
+    @keyframes chibiShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px) rotate(-3deg); }
+      40% { transform: translateX(7px) rotate(3deg); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .hit-head { position: absolute; top: 0; left: 10px; right: 10px; height: 52%; z-index: 5; }
+    .hit-body { position: absolute; bottom: 0; left: 10px; right: 10px; height: 48%; z-index: 5; }
+
+    .ai-note {
+      position: absolute;
+      right: 4px;
+      bottom: 4px;
+      font-size: 10px;
+      color: var(--ink-soft);
+      background: rgba(255, 255, 255, 0.78);
+      padding: 2px 6px;
+      border-radius: 8px;
+      border: 1px solid #d5e2ee;
+      pointer-events: none;
+    }
+
+    .float-fx {
+      position: absolute;
+      pointer-events: none;
+      font-weight: 900;
+      font-size: 16px;
+      animation: floatUp 0.95s ease forwards;
+      z-index: 20;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(0.85); }
+      100% { opacity: 0; transform: translateY(-50px) scale(1.25); }
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .action-row .btn { padding: 10px 6px; font-size: 12px; flex-direction: column; gap: 2px; }
+    .action-row .btn span.ico { font-size: 20px; }
+
+    .task-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: #f9fcff;
+      border: 1.5px solid #dce8f2;
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+    .task-item.done {
+      background: #effcf3;
+      border-color: #b7e4c7;
+      color: #467856;
+    }
+
+    .genre-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+    .genre-card {
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 8px;
+      background: #fff;
+      cursor: pointer;
+      text-align: center;
+      box-shadow: 0 3px 0 var(--border);
+      transition: transform 0.08s;
+    }
+    .genre-card:active { transform: translateY(2px); box-shadow: none; }
+    .genre-card .g-title { font-weight: 900; font-size: 14px; display: block; }
+    .genre-card .g-score { font-size: 11px; color: var(--blue-dark); font-weight: 800; margin-top: 3px; display: block; }
+
+    .util-row {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 4px;
+    }
+    .util-btn {
+      background: none;
+      border: 1.5px solid #cbd6e2;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      cursor: pointer;
+    }
+
+    /* 4. 回报管理员 & 音乐投稿箱 */
+    .upload-box {
+      display: block;
+      border: 2px dashed var(--blue-dark);
+      background: #f5fbff;
+      border-radius: 14px;
+      padding: 10px 12px;
+      text-align: center;
+      cursor: pointer;
+      margin-bottom: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--blue-dark);
+    }
+    .upload-box input { display: none; }
+    .feedback-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .feedback-item {
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      background: #fff;
+      box-shadow: 0 3px 0 rgba(85,104,128,0.16);
+    }
+    .feedback-item.music { background: linear-gradient(180deg, #f4fbff 0%, #fff 100%); }
+    .feedback-item.bug { background: linear-gradient(180deg, #fff6fb 0%, #fff 100%); }
+    .tag-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+    }
+    .audio-attach {
+      margin-top: 8px;
+      padding: 8px;
+      border-radius: 12px;
+      background: var(--blue-light);
+      border: 1.5px solid var(--blue-mid);
+    }
+
+    /* 底部四板块导航 */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 460px;
+      background: #fff;
+      border-top: 2.5px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 50;
+      padding: 6px 2px;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      cursor: pointer;
+      padding: 4px 0;
+    }
+    .nav-btn .ico { font-size: 19px; }
+    .nav-btn.active { color: var(--pink-dark); }
+    .nav-btn.active .ico { transform: scale(1.15); }
+
+    /* 右下角歌单 + 旋转音乐悬浮组 */
+    .music-dock {
+      position: fixed;
+      right: 14px;
+      bottom: 74px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 55;
+    }
+    @media (min-width: 500px) {
+      .music-dock { right: calc(50% - 216px); bottom: 86px; }
+    }
+    .playlist-pill {
+      background: #fff;
+      border: 2.5px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--border);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .playlist-pill:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+    .music-fab {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue) 0%, var(--pink) 100%);
+      border: 2.5px solid var(--border);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .music-fab.playing { animation: spinDisc 4s linear infinite; }
+    @keyframes spinDisc {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* 歌单弹窗 & 可拖曳时间进度条 */
+    .mode-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .mode-btn {
+      border: 2px solid #cbd6e2;
+      background: #fff;
+      border-radius: 12px;
+      padding: 7px 4px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink-soft);
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      border-color: var(--border);
+      background: var(--pink);
+      color: var(--ink);
+      box-shadow: 0 2px 0 var(--border);
+    }
+    .seek-wrap { margin: 10px 0 4px; }
+    .seek-bar {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--pink-mid) 0%, #dce8f2 0%);
+      border: 1.5px solid var(--border);
+      outline: none;
+      cursor: pointer;
+    }
+    .seek-bar::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2.5px solid var(--border);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+      cursor: grab;
+    }
+    .seek-bar::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2.5px solid var(--border);
+      cursor: grab;
+    }
+    .time-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .player-controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      margin: 10px 0 2px;
+    }
+    .track-list {
+      max-height: 200px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .track-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 2px solid #dce8f2;
+      background: #fff;
+      cursor: pointer;
+      text-align: left;
+    }
+    .track-item.active {
+      border-color: var(--border);
+      background: linear-gradient(90deg, var(--blue-light) 0%, var(--pink-light) 100%);
+      box-shadow: 0 2px 0 var(--border);
+    }
+
+    /* 弹窗遮罩 */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(34, 46, 62, 0.55);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+    }
+    .modal-mask.show { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 390px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: var(--cream);
+      border: 3px solid var(--border);
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+      animation: popIn 0.25s ease;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* 进站拆礼物封面 */
+    .welcome-mask {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(160deg, var(--blue) 0%, #fff 50%, var(--pink) 100%);
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+    }
+    .gift-pulse {
+      font-size: 74px;
+      animation: pulseGift 1.5s infinite ease-in-out;
+      margin-bottom: 14px;
+    }
+    @keyframes pulseGift {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 250;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+
+<!-- 开门拆礼物界面 -->
+<div class="welcome-mask" id="welcomeMask">
+  <div class="gift-pulse">🎁</div>
+  <h1 style="margin:0 0 8px; font-size:24px; font-weight:900;">生日快乐，当归！</h1>
+  <p style="margin:0 0 22px; font-size:14px; color:var(--ink-soft); max-width:290px; line-height:1.6;">
+    一份祝福正在等待开启～<br>（点击下方按钮，将同步开启背景音乐 ♪）
+  </p>
+  <button class="btn btn-pink" style="padding:14px 28px; font-size:16px;" onclick="openGift()">
+    ✨ 拆开生日礼物 ✨
+  </button>
+</div>
+
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <span>🌙 当归的小屋</span>
+      <span class="badge-114">1.14</span>
+    </div>
+    <button class="sound-toggle" id="sfxBtn" onclick="toggleSfx()">🔊 音效开</button>
+  </header>
+
+  <!-- 1. 首页 -->
+  <section class="page active" id="page-home">
+    <div class="hero-frame">
+      <div class="photo-box">
+        <img src="照片/封面.jpg" alt="当归" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+        <div class="photo-fallback">
+          <div style="font-size:40px; margin-bottom:6px;">📸</div>
+          <div style="font-weight:800; font-size:13px;">找不到「照片/封面.jpg」</div>
+          <div style="font-size:11px; color:var(--ink-soft); margin-top:4px;">请确认 index.html 与「照片」文件夹放在同一层</div>
+        </div>
+      </div>
+      <div class="hero-title">🎂 当小归生日快乐</div>
+      <p class="hero-sub">“愿你奔赴山海，永远闪耀，永远做快乐的自己”</p>
+    </div>
+
+    <div class="card card-blue" style="display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <div style="font-size:12px; color:var(--ink-soft);">当前陪伴进度</div>
+        <div style="font-size:15px; font-weight:900;" id="homeProgressText">第 1 天 · 小学时期（6岁）</div>
+      </div>
+      <button class="btn btn-pink" onclick="switchPage('grow')">去照顾他 ▶</button>
+    </div>
+
+    <div class="menu-grid">
+      <div class="menu-tile" style="background:var(--blue-light);" onclick="switchPage('profile')">
+        <span class="icon">🪪</span>
+        <span class="name">个人资料</span>
+        <span class="desc">档案·打卡·故事</span>
+      </div>
+      <div class="menu-tile" style="background:var(--pink-light);" onclick="switchPage('grow')">
+        <span class="icon">🌱</span>
+        <span class="name">陪他长大</span>
+        <span class="desc">一口气养到成年</span>
+      </div>
+      <div class="menu-tile" style="background:#fff7db;" onclick="switchPage('wall')">
+        <span class="icon">📮</span>
+        <span class="name">回报与点歌</span>
+        <span class="desc">报错 / 上传MP3</span>
+      </div>
+      <div class="menu-tile" style="background:#e9fbf0;" onclick="openPlaylistModal()">
+        <span class="icon">🎶</span>
+        <span class="name">专属歌单</span>
+        <span class="desc">听当归的歌</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 个人资料 -->
+  <section class="page" id="page-profile">
+    <div class="card card-pink">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <div class="profile-avatar">
+          <img src="照片/資料卡頭像.png" alt="当归头像" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <span style="display:none;">🌟</span>
+        </div>
+        <div>
+          <h2 style="margin:0; font-size:20px;">当归 <span style="font-size:13px; color:var(--pink-dark);">（撇撇三 / 当小归 / 咪皇）</span></h2>
+          <p style="margin:4px 0 0; font-size:12px; color:var(--ink-soft);">小当家永远的后盾</p>
+        </div>
+      </div>
+
+      <div class="profile-kv">
+        <div class="kv-item"><span class="kv-label">🎂 生日 / 星座</span><span class="kv-val">1月14日 / 摩羯座</span></div>
+        <div class="kv-item"><span class="kv-label">📍 家乡</span><span class="kv-val">辽宁 · 营口</span></div>
+        <div class="kv-item"><span class="kv-label">🧠 MBTI</span><span class="kv-val">INTP</span></div>
+        <div class="kv-item"><span class="kv-label">🎨 应援色</span><span class="kv-val">灰蓝 & 雾玫瑰</span></div>
+        <div class="kv-item"><span class="kv-label">👥 粉丝名</span><span class="kv-val">小当家 / 桂花酒</span></div>
+        <div class="kv-item"><span class="kv-label">🎵 代表作</span><span class="kv-val">《归愿》《梦烬》</span></div>
+      </div>
+    </div>
+
+    <!-- 粉丝日常打卡盘 -->
+    <div class="card">
+      <h3 style="margin:0 0 4px; font-size:16px;">☀️ 粉丝日常打卡盘</h3>
+      <p style="margin:0 0 10px; font-size:12px; color:var(--ink-soft);">
+        担心粉丝们不好好生活，给大家开的打卡盘，完成人数达标就会发福利
+      </p>
+      <div class="checkin-list">
+        <div class="checkin-item">
+          <div class="checkin-top">
+            <span class="checkin-date">📅 2026.10.14 ～ 2026.11.12</span>
+            <span class="checkin-status">✅ 已解锁</span>
+          </div>
+          <div class="checkin-title">☀️ 30天晒太阳打卡</div>
+          <div class="checkin-reward">🎁 完成人数超过 100 人 ➔ 解锁「当小归起床铃声」</div>
+        </div>
+
+        <div class="checkin-item">
+          <div class="checkin-top">
+            <span class="checkin-date">📅 2026.11.15 ～ 2026.11.30</span>
+            <span class="checkin-status">✅ 已解锁</span>
+          </div>
+          <div class="checkin-title">🍚 15天吃饭打卡</div>
+          <div class="checkin-reward">🎁 完成人数超过 400 人 ➔ 解锁「下班提示铃声」</div>
+        </div>
+
+        <div class="checkin-item ongoing">
+          <div class="checkin-top">
+            <span class="checkin-date">📅 2026.12.07 ～ 2026.12.31</span>
+            <span class="checkin-status active">🔥 进行中</span>
+          </div>
+          <div class="checkin-title">🥤 热水打卡</div>
+        </div>
+
+        <div class="checkin-item tbc">✨ 更多打卡 · 待续…</div>
+      </div>
+    </div>
+
+    <!-- 花园与星辰小故事 -->
+    <div class="card card-blue">
+      <h3 style="margin:0 0 10px; font-size:16px;">🌷 花园与星辰</h3>
+      <div class="story-quote">
+        “在这个花花草草铺满的大花园里，有两个园丁。<br>
+        这两个园丁呢，互相照耀着彼此，把花花草草打理得很好、养得很好。<br>
+        然后花花草草送出了好多闪耀星辰，又给我们的夜晚布满了星空。<br>
+        这样白天我们俩照着，晚上大家照着，都亮堂堂的。”
+      </div>
+      <div style="font-size:11px; color:var(--ink-soft); text-align:right; margin-top:8px;">
+        —— 当作家的小故事 ✨
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 陪他长大（一口气养成到成年！） -->
+  <section class="page" id="page-grow">
+    <div class="status-strip">
+      <div class="stat-pill"><span>📅 天数</span><b id="stDay">1/30</b></div>
+      <div class="stat-pill"><span>📏 身高</span><b id="stHeight">128.0</b></div>
+      <div class="stat-pill"><span>⚖️ 体重</span><b id="stWeight">28.0</b></div>
+      <div class="stat-pill"><span>❤️ 好感</span><b id="stAff">50</b></div>
+      <div class="stat-pill"><span>🎤 歌艺</span><b id="stSing">0</b></div>
+    </div>
+
+    <div class="stage-screen">
+      <div class="stage-header">
+        <span class="stage-tag" id="stageName">🌱 小学 · 6岁</span>
+        <div class="stage-header-right">
+          <span class="stage-tag" id="moodTag">😊 开心</span>
+          <button class="stage-tag btn-like" onclick="showRulesModal(false)">❓ 规则</button>
+        </div>
+      </div>
+
+      <div class="speech-bubble" id="chibiBubble">你好呀！试着摸摸我的头或戳戳我吧～</div>
+
+      <div class="chibi-stage-row">
+        <div class="chibi-wrap" id="chibiWrap">
+          <div class="hit-head" onclick="interactChibi('head', event)" title="摸摸头"></div>
+          <div class="hit-body" onclick="interactChibi('body', event)" title="戳戳他"></div>
+          <img class="chibi-img" id="chibiImg" src="" alt="当归" style="display:none;" />
+          <svg class="chibi-svg" id="chibiSvg" viewBox="0 0 160 165" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+        <span class="ai-note">AI生成图片</span>
+      </div>
+
+      <div style="font-size:11px; color:var(--ink-soft);">
+        💡 点击<b>头顶</b>摸摸头（摸太多次会生气或哭喔）｜ 点击<b>身体</b>戳戳他
+      </div>
+    </div>
+
+    <!-- 主推进按钮 -->
+    <div id="nextDayWrap" style="margin-bottom:10px;">
+      <button class="btn btn-grad btn-block" id="nextDayBtn" style="padding:12px 14px; font-size:15px;" onclick="goToNextDay()">
+        🌙 睡一觉长高高（进入 Day 2）▶
+      </button>
+    </div>
+
+    <!-- 仅当前这只已经成年并选择继续生活时，显示单独一个「回顾结局卡」按钮 -->
+    <div id="adultReviewWrap" style="display:none; margin-bottom:10px;">
+      <button class="btn btn-pink btn-block" onclick="showEndingModal(false)">🎂 回顾结局卡</button>
+    </div>
+
+    <!-- 三个随时可玩的互动按钮 -->
+    <div class="action-row">
+      <button class="btn btn-pink" onclick="doAction('feed')">
+        <span class="ico">🥐</span>
+        <span>喂牛角包</span>
+      </button>
+      <button class="btn btn-blue" onclick="openSingModal()">
+        <span class="ico">🎤</span>
+        <span>练歌才艺</span>
+      </button>
+      <button class="btn" onclick="doAction('quote')">
+        <span class="ico">💭</span>
+        <span>随机语录</span>
+      </button>
+    </div>
+
+    <!-- 成长目标清单 -->
+    <div class="card card-blue">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 style="margin:0; font-size:15px;">🎯 成长陪伴小目标</h3>
+        <button class="btn" style="padding:4px 10px; font-size:11px;" onclick="openDiaryModal()">📖 成长日记</button>
+      </div>
+      <div id="taskList"></div>
+    </div>
+
+    <div class="util-row">
+      <button class="util-btn" onclick="openSaveModal()">💾 存档码搬家</button>
+      <button class="util-btn" onclick="resetGame()">🔄 重新养一只</button>
+    </div>
+  </section>
+
+  <!-- 4. 回报管理员 & 背景音乐投稿墙 -->
+  <section class="page" id="page-wall">
+    <div class="card card-pink">
+      <h3 style="margin:0 0 6px; font-size:16px;">📮 管理员信箱 & 点歌投稿</h3>
+      <p style="margin:0 0 10px; font-size:12px; color:var(--ink-soft); line-height:1.55;">
+        网站哪里有错误或错字请直接在这里留言！<br>
+        <b>🎵 备忘：</b>有想要加入的「与当归有关的背景音乐」也可以留言推荐，或直接上传 MP3 文件，方便管理员下载汇入歌单～
+      </p>
+
+      <div style="display:flex; gap:6px; margin-bottom:8px;">
+        <select class="input" id="fbType" style="flex:1;">
+          <option value="music">🎵 推荐/投稿背景音乐</option>
+          <option value="bug">🐛 回报网站错误 / 错字</option>
+          <option value="other">💌 其他建议或留言</option>
+        </select>
+        <input type="text" class="input" id="fbAuthor" style="flex:1;" placeholder="你的昵称（选填）" maxlength="16" />
+      </div>
+
+      <textarea class="input" id="fbText" rows="3" style="resize:none; margin-bottom:8px;"
+                placeholder="请写下哪里发现错误，或是想推荐的背景音乐歌名 / 网盘链接 / 说明…" maxlength="200"></textarea>
+
+      <label class="upload-box">
+        <input type="file" id="fbMp3Input" accept=".mp3,.m4a,audio/*" onchange="onPickFeedbackAudio(this)" />
+        <span id="fbFileLabel">📂 点击选择并上传 MP3 音乐文件（选填，支援 .mp3 / .m4a）</span>
+      </label>
+
+      <button class="btn btn-pink btn-block" onclick="submitFeedback()">📨 发送给管理员</button>
+
+      <p style="margin:8px 0 0; font-size:11px; color:var(--ink-soft); text-align:center;">
+        （当前为单机试玩预览版，上传的音频暂存于本机浏览器；正式上架接入免费云端存储后，管理员即可直接下载你上传的 MP3！）
+      </p>
+    </div>
+
+    <div class="feedback-list" id="feedbackList"></div>
+  </section>
+</div>
+
+<!-- 右下角歌单 + 旋转音乐按钮 -->
+<div class="music-dock">
+  <button class="playlist-pill" onclick="openPlaylistModal()" title="打开歌单选歌">🎶 歌单</button>
+  <button class="music-fab" id="musicFab" onclick="toggleMusic()" title="播放/暂停背景音乐">🎵</button>
+</div>
+
+<!-- 底部四板块导航 -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-target="home" onclick="switchPage('home')"><span class="ico">🏠</span><span>首页</span></button>
+  <button class="nav-btn" data-target="profile" onclick="switchPage('profile')"><span class="ico">🪪</span><span>资料</span></button>
+  <button class="nav-btn" data-target="grow" onclick="switchPage('grow')"><span class="ico">🌱</span><span>长大</span></button>
+  <button class="nav-btn" data-target="wall" onclick="switchPage('wall')"><span class="ico">📮</span><span>反馈</span></button>
+</nav>
+
+<!-- 弹窗 -->
+<div class="modal-mask" id="modalMask">
+  <div class="modal-box" id="modalBox"></div>
+</div>
+
+<script>
+/* ============================================================================
+   ★ 照片 & 歌单配置区（5 种造型 × 正常 / 生气 / 哭哭 三种表情！）
+============================================================================ */
+const STAGE_IMAGES = {
+  age6: {
+    normal: "照片/6歲圖.png",
+    angry: "照片/6歲生氣.jpeg",
+    cry: "照片/6歲哭.jpeg"
+  },
+  age12: {
+    normal: "照片/12歲圖.png",
+    angry: "照片/12歲生氣.png",
+    cry: "照片/12歲哭.png"
+  },
+  age15: {
+    normal: "照片/15歲圖.png",
+    angry: "照片/15歲生氣.png",
+    cry: "照片/15歲哭.png"
+  },
+  age18_modern: {
+    normal: "照片/18歲現代.png",
+    angry: "照片/18歲現代生氣.png",
+    cry: "照片/18歲現代哭.png"
+  },
+  age18_gufeng: {
+    normal: "照片/18歲古風.png",
+    angry: "照片/18歲古風生氣.png",
+    cry: "照片/18歲古風哭.png"
+  }
+};
+
+const PLAYLIST = [
+  { title: "归愿", artist: "当归", src: "音樂/归愿.mp3" },
+  { title: "梦烬", artist: "当归", src: "音樂/梦烬.mp3" }
+];
+
+/* ============================================================================
+   ★ 30 天成长事件库
+============================================================================ */
+const EVENTS_DATA = [
+  { day: 1, stage: 1, title: "Day 1｜初来乍到", text: "今天把小小的当归接回家啦！他还有点认生，躲在角落偷偷看你。",
+    optA: { label: "递给他一个刚出炉的牛角包", desc: "体重+0.2kg，好感度+10", dH: 0, dW: 0.2, dA: 10, reply: "牛角包好好吃…谢谢你！" },
+    optB: { label: "轻声跟他说“生日快乐”", desc: "心情+15，身高+0.3cm", dH: 0.3, dW: 0, dA: 8, reply: "嗯…谢谢，我会慢慢熟悉这里的。" } },
+
+  { day: 2, stage: 1, title: "Day 2｜清晨的赖床大作战", text: "外面的雪下得厚厚的，小当归把自己裹成了一只蚕宝宝，死活不肯出被窝。",
+    optA: { label: "再让他睡五分钟", desc: "心情+10，体重+0.1kg", dH: 0.1, dW: 0.1, dA: 8, reply: "唔…就五分钟，最爱你了。" },
+    optB: { label: "温柔的叫醒他", desc: "体力+10，身高+0.4cm", dH: 0.4, dW: 0, dA: 6, reply: "早安…今天也要元气满满！" } },
+
+  { day: 3, stage: 1, title: "Day 3｜初次下厨体验", text: "小当归不知从哪翻出了一把小锅铲，说要给你做一道拿手菜。",
+    optA: { label: "勇敢试吃一口", desc: "心情+15", dH: 0.2, dW: 0.1, dA: 12, reply: "其实味道还行吧？嘿嘿。" },
+    optB: { label: "一起点份饺子外卖", desc: "体重+0.3kg，幸福感+15", dH: 0.2, dW: 0.3, dA: 10, reply: "饺子真香！下次再露一手给你看！" } },
+
+  { day: 4, stage: 1, title: "Day 4｜操场上的风", text: "体育课要测短跑和长跑啦！小当归系好鞋带，表情突然变得无比认真。",
+    optA: { label: "在终点给他比大拇指", desc: "身高+0.6cm，体力+10", dH: 0.6, dW: 0, dA: 10, reply: "轻松拿下第一名！" },
+    optB: { label: "帮他准备好温水和毛巾", desc: "心情+15", dH: 0.3, dW: 0, dA: 12, reply: "谢谢你的毛巾，跑完步喝温水好舒服。" } },
+
+  { day: 5, stage: 1, title: "Day 5｜安静的观察家", text: "课间大家都在吵闹，小当归一个人坐在窗边发呆，脑子里不知道在想什么宇宙奥秘。",
+    optA: { label: "悄悄在旁边陪他一起看云", desc: "好感度+15", dH: 0.2, dW: 0, dA: 15, reply: "你看那朵云，是不是有点像牛角包？" },
+    optB: { label: "戳戳他的脸颊打断施法", desc: "触发傲娇音效，心情+10", dH: 0.2, dW: 0, dA: 10, reply: "喂！我刚才差点想通宇宙真理了！" } },
+
+  { day: 6, stage: 1, title: "Day 6｜发现录音玩具", text: "他在抽屉里翻到一个旧麦克风，小声哼了几句不成调的歌，被你刚好听见了。",
+    optA: { label: "疯狂鼓掌说“好好听！”", desc: "魅力+10，耳朵红了", dH: 0.3, dW: 0, dA: 12, reply: "别、别夸了，我只是随便唱唱的啦…" },
+    optB: { label: "假装没听见，免得他害羞", desc: "好感度+10", dH: 0.2, dW: 0, dA: 10, reply: "呼…还好没被发现（其实偷偷很开心）。" } },
+
+  { day: 7, stage: 1, title: "Day 7｜小学阶段纪念日", text: "不知不觉过了小学时光，小当归个子抽高了一截，也渐渐跟你熟络起来啦！", milestone: "🎉 下一阶段即将升入【初中造型】！",
+    optA: { label: "换上初中新衣服！", desc: "身高+1.5cm，好感度+15", dH: 1.5, dW: 0.3, dA: 15, reply: "我已经是大孩子啦，以后换我罩着你！" },
+    optB: { label: "拍一张毕业纪念照", desc: "身高+1.5cm，好感度+15", dH: 1.5, dW: 0.2, dA: 15, reply: "茄子！这张照片要好好留着哦！" } },
+
+  { day: 8, stage: 2, title: "Day 8｜生人勿近，熟人发疯", text: "在外面还是一副酷酷的安静模样，一回到家关上门就开始原地蹦迪唱歌。",
+    optA: { label: "拿出手机偷偷录屏留念", desc: "心情+20，获得搞笑语录", dH: 0.3, dW: 0, dA: 10, reply: "啊！！你怎么在拍，快删掉啦哈哈哈哈！" },
+    optB: { label: "加入他一起乱唱", desc: "魅力+10，体重-0.1kg", dH: 0.4, dW: -0.1, dA: 14, reply: "对对对就是这个节奏！一起嗨起来！" } },
+
+  { day: 9, stage: 2, title: "Day 9｜深夜的思绪", text: "摩羯座的小脑袋瓜又开始胡思乱想了，半夜一点还在研究明天该穿什么。",
+    optA: { label: "催他快去睡觉才能长高", desc: "身高+0.5cm", dH: 0.5, dW: 0, dA: 8, reply: "好吧好吧，为了长到一米八，晚安！" },
+    optB: { label: "陪他聊五分钟天", desc: "亲密度+15", dH: 0.2, dW: 0, dA: 15, reply: "有你在旁边聊天，脑袋瞬间安静下来了。" } },
+
+  { day: 10, stage: 2, title: "Day 10｜运动会冠军潜质", text: "学校运动会开始了！当归在跑道上像一阵风一样冲过终点线。",
+    optA: { label: "买一瓶桂花饮品庆祝", desc: "心情+20，体重+0.2kg", dH: 0.3, dW: 0.2, dA: 12, reply: "桂花味好好喝！不愧是我的头号后援！" },
+    optB: { label: "给他戴上自制小金牌", desc: "身高+0.5cm，自信+15", dH: 0.5, dW: 0, dA: 14, reply: "哈哈这个金牌做工也太可爱了，我要戴一天！" } },
+
+  { day: 11, stage: 2, title: "Day 11｜挑食小危机", text: "今天的晚饭里有他不太喜欢吃的配菜，他默默把菜拨到了碗边。",
+    optA: { label: "帮他把不爱吃的夹走", desc: "好感度+20", dH: 0.2, dW: 0.1, dA: 20, reply: "果然还是你最懂我，悄悄给你比个心！" },
+    optB: { label: "哄他吃一口就奖励小蛋糕", desc: "身高+0.3cm，体重+0.2kg", dH: 0.3, dW: 0.2, dA: 12, reply: "看在小蛋糕的面子上…就吃一口！" } },
+
+  { day: 12, stage: 2, title: "Day 12｜耳机分你一半", text: "放学回家的路上，夕阳很温柔，他把右边耳机塞进了你的耳朵里。",
+    optA: { label: "问他这是谁唱的歌", desc: "魅力+10，解锁歌单小彩蛋", dH: 0.2, dW: 0, dA: 12, reply: "以后我也要唱出这么好听的歌给你听！" },
+    optB: { label: "安静地听完一整首", desc: "治愈度+20", dH: 0.2, dW: 0, dA: 16, reply: "晚风配音乐，感觉能这样走好远。" } },
+
+  { day: 13, stage: 2, title: "Day 13｜突发暴雨", text: "出门忘记看天气预报，突然下起大雨，两人被困在便利店屋檐下。",
+    optA: { label: "买两杯热饮边喝边等", desc: "体重+0.2kg，心情+15", dH: 0.2, dW: 0.2, dA: 14, reply: "捧着热饮听雨声，好像也很浪漫嘛。" },
+    optB: { label: "在路灯下跳舞", desc: "身高+0.5cm，触发搞笑对话", dH: 0.5, dW: -0.1, dA: 15, reply: "哈哈哈哈路灯下跳舞也太浪漫了吧，好快乐！" } },
+
+  { day: 14, stage: 2, title: "Day 14｜小当家的应援", text: "你在他的书包上偷偷挂了一个灰蓝与雾玫瑰配色的挂件，他嘴上没说，却一直挂着没拿下来。",
+    optA: { label: "故意问他挂件好不好看", desc: "好感度+15", dH: 0.2, dW: 0, dA: 15, reply: "咳…还行吧，颜色挺配我的书包的。" },
+    optB: { label: "再去准备另一个同款", desc: "心情+15", dH: 0.3, dW: 0, dA: 14, reply: "一人一个，这就是秘密同款啦！" } },
+
+  { day: 15, stage: 2, title: "Day 15｜初中阶段纪念日", text: "少年褪去了些许稚气，眉眼越来越清晰，声音也变得越来越有故事感了！", milestone: "🌟 下一阶段即将升入【高中造型】！",
+    optA: { label: "进入高中追梦时光！", desc: "身高+2.0cm，好感度+15", dH: 2.0, dW: 0.4, dA: 15, reply: "接下来的日子，请继续看着我进步吧！" },
+    optB: { label: "约定一起向梦想冲刺", desc: "身高+2.0cm，好感度+18", dH: 2.0, dW: 0.3, dA: 18, reply: "有你在，我一点也不怕！" } },
+
+  { day: 16, stage: 3, title: "Day 16｜练歌房的灯光", text: "为了把一首歌唱好，他反复听了好几十遍伴奏，嗓子有点微哑。",
+    optA: { label: "立刻泡一杯润喉热茶", desc: "心情+15，魅力+10", dH: 0.2, dW: 0, dA: 16, reply: "喝完这杯茶，嗓子瞬间舒服多了！" },
+    optB: { label: "帮他抓拍一张认真唱歌的侧脸", desc: "好感度+15", dH: 0.3, dW: 0, dA: 15, reply: "这张抓拍很有氛围感嘛，存下来了！" } },
+
+  { day: 17, stage: 3, title: "Day 17｜深夜厨房的神秘香气", text: "难得今天心情大好，当归系上围裙宣布要大展身手做夜宵。",
+    optA: { label: "满怀期待地守在厨房门口", desc: "体重+0.4kg，幸福感爆棚", dH: 0.2, dW: 0.4, dA: 14, reply: "大厨上线！今天心情满分，出品也满分！" },
+    optB: { label: "负责在旁边帮忙洗菜打下手", desc: "亲密度+20", dH: 0.3, dW: 0.2, dA: 20, reply: "我们配合得越来越默契啦！" } },
+
+  { day: 18, stage: 3, title: "Day 18｜突然的失落", text: "好像遇到了一点小瓶颈，坐在地板上抱着膝盖不太说话。",
+    optA: { label: "什么都不问，直接摸摸他的头", desc: "治愈度+25", dH: 0.2, dW: 0, dA: 22, reply: "……谢谢你，这样靠一会儿就好了。" },
+    optB: { label: "讲一个冷笑话逗他笑", desc: "心情+15", dH: 0.3, dW: 0, dA: 15, reply: "噗…虽然很冷，但你真的很会安慰人。" } },
+
+  { day: 19, stage: 3, title: "Day 19｜粉丝信箱被塞满啦", text: "越来越多“小当家”和“桂花酒”开始注意到这个宝藏男孩，写了很多信给他。",
+    optA: { label: "陪他一封一封慢慢看", desc: "好感度+20", dH: 0.2, dW: 0, dA: 20, reply: "每一封信我都会认真看，大家真的太暖了。" },
+    optB: { label: "帮他把信收进专属铁盒", desc: "治愈度+15", dH: 0.2, dW: 0, dA: 16, reply: "这些都是我最珍贵的宝贝！" } },
+
+  { day: 20, stage: 3, title: "Day 20｜凌晨的灵感爆发", text: "睡到一半突然爬起来记歌词，眼睛亮晶晶的，整个人在发光。",
+    optA: { label: "帮他把台灯调亮一点", desc: "魅力+15", dH: 0.3, dW: 0, dA: 14, reply: "快记下来！这句旋律太棒了！" },
+    optB: { label: "提醒他写完这句要记得盖被子", desc: "身高+0.4cm", dH: 0.4, dW: 0, dA: 16, reply: "收到！写完这最后两行就马上钻被窝～" } },
+
+  { day: 21, stage: 3, title: "Day 21｜难得的放空日", text: "今天没有安排任何练习，决定彻底摆烂休息一天！",
+    optA: { label: "一起窝在沙发上看电影吃零食", desc: "体重+0.3kg，心情+20", dH: 0.1, dW: 0.3, dA: 18, reply: "摆烂的日子也太快乐了，薯片分你一半！" },
+    optB: { label: "去公园散步晒太阳", desc: "身高+0.5cm，体力+15", dH: 0.5, dW: 0, dA: 14, reply: "晒完太阳整个人都充满电了！" } },
+
+  { day: 22, stage: 3, title: "Day 22｜录音室试音", text: "戴上监听耳机的那一刻，刚才还在开玩笑的“撇撇三”瞬间进入专业模式。",
+    optA: { label: "在玻璃窗外比心打气", desc: "魅力+15", dH: 0.3, dW: 0, dA: 16, reply: "（在里面偷偷比了个大拇指回应你！）" },
+    optB: { label: "屏住呼吸欣赏他的现场", desc: "好感度+15", dH: 0.3, dW: 0, dA: 15, reply: "怎么样，刚刚那段高音还行吧？" } },
+
+  { day: 23, stage: 3, title: "Day 23｜梦想冲刺阶段", text: "距离成年只剩最后一周了！他站在高中走廊的阳光下，眼里全是期待。", milestone: "✨ 冲刺最后 7 天，记得多陪他练歌哦！",
+    optA: { label: "帮他整理好书包和乐谱", desc: "身高+1.5cm，好感度+18", dH: 1.5, dW: 0.2, dA: 18, reply: "谢谢你陪我走到这里，最后一周继续冲！" },
+    optB: { label: "给他一个大大的拥抱", desc: "身高+1.5cm，好感度+20", dH: 1.5, dW: 0.2, dA: 20, reply: "未来我们还要一起去更大的地方！" } },
+
+  { day: 24, stage: 3, title: "Day 24｜第一首属于自己的歌", text: "听着成品里熟悉又温柔的声线，想起这二十多天的点点滴滴，忽然有点想哭。",
+    optA: { label: "单曲循环一整晚！", desc: "魅力+20", dH: 0.2, dW: 0, dA: 16, reply: "听到耳机里自己的声音，一切辛苦都值了。" },
+    optB: { label: "大声夸他是全世界最棒的当归", desc: "心情+25", dH: 0.3, dW: 0, dA: 20, reply: "你再这么夸，我眼眶真的要红啦。" } },
+
+  { day: 25, stage: 3, title: "Day 25｜忙碌的日常", text: "日程排得满满的，但每次抬头看见大家还在，就觉得充满力气。",
+    optA: { label: "塞给他一颗补充能量的小糖果", desc: "体力+20，体重+0.1kg", dH: 0.2, dW: 0.1, dA: 15, reply: "甜到心里了！继续加油！" },
+    optB: { label: "跟他说“累了就歇一歇，我们一直在”", desc: "好感度+20", dH: 0.2, dW: 0, dA: 20, reply: "嗯！这句话我记在心里啦。" } },
+
+  { day: 26, stage: 3, title: "Day 26｜直播前的紧张与期待", text: "开播前还在悄悄整理头发，假装镇定地问你：“今天状态看着还行吗？”",
+    optA: { label: "“超级帅，放心上！”", desc: "魅力+15，心情+15", dH: 0.2, dW: 0, dA: 15, reply: "行！那我开播找小当家们聊天去啦！" },
+    optB: { label: "帮他顺一顺翘起来的呆毛", desc: "亲密度+20", dH: 0.2, dW: 0, dA: 20, reply: "嘿嘿，这根呆毛就交给你了。" } },
+
+  { day: 27, stage: 3, title: "Day 27｜冬日里的烤红薯", text: "冷风呼呼吹着，他突然从大衣口袋里掏出两个热乎乎的烤红薯分你一个。",
+    optA: { label: "烫得直呼气也要吃掉", desc: "体重+0.3kg，温暖+25", dH: 0.2, dW: 0.3, dA: 18, reply: "慢点吃别烫着，冬天和烤红薯最配了！" },
+    optB: { label: "谢谢这个嘴硬心软的大男孩", desc: "好感度+20", dH: 0.2, dW: 0.1, dA: 20, reply: "才没有嘴硬…就是顺路买的嘛。" } },
+
+  { day: 28, stage: 3, title: "Day 28｜回顾成长相册", text: "翻出第一天刚遇见他时的照片，才发现不知不觉已经走了这么远。",
+    optA: { label: "感慨时间过得好快呀", desc: "治愈度+20", dH: 0.2, dW: 0, dA: 16, reply: "以前还有点怕生呢，现在可离不开你了。" },
+    optB: { label: "约定以后还要一起走更久", desc: "好感度+25", dH: 0.3, dW: 0, dA: 25, reply: "拉钩！下一个十年、二十年都要一起！" } },
+
+  { day: 29, stage: 3, title: "Day 29｜成年前夜", text: "明天就是成年礼啦！你悄悄藏好了生日蛋糕，他好像察觉到了什么，眼睛弯弯地笑着。",
+    optA: { label: "故作神秘：“明天就知道啦！”", desc: "期待值+100%", dH: 0.2, dW: 0, dA: 18, reply: "哈哈那我今晚可要睡不着觉了！" },
+    optB: { label: "提前抱抱他说声晚安", desc: "心情+25", dH: 0.3, dW: 0, dA: 22, reply: "晚安，明天见！" } },
+
+  { day: 30, stage: 4, title: "Day 30｜成年啦！", text: "🎉 满屏烟花与灰蓝雾玫瑰彩带绽放！从那个怕生的小豆丁，到如今独当一面、闪闪发光的大人。当归看着你，认真地许下了今年的愿望。", isEnding: true,
+    optA: { label: "🎂 点亮蜡烛，拆开最终结局卡！", desc: "达成成年圆满结局", dH: 0.5, dW: 0.2, dA: 30, reply: "生日快乐！谢谢你一路陪我长大！" },
+    optB: { label: "🌟 祝当归永远星途璀璨、快乐平安！", desc: "达成成年圆满结局", dH: 0.5, dW: 0.2, dA: 30, reply: "我一定会越来越好，不辜负每一次相遇！" } }
+];
+
+const QUOTES_POOL = [
+  "“生人勿近，熟人发疯，说的就是我本人吧哈哈。”",
+  "“厨艺嘛…主要视当天的心情而定！”",
+  "“只要迈开步子跑起来，风就会站在你这边。”",
+  "“小当家和桂花酒们也要记得好好吃饭呀！”",
+  "“慢热不是冷漠，只是想把最真诚的样子慢慢展示给你。”",
+  "“愿我们都在各自的领域里，闪闪发光。”",
+  "“1 月 14 日的雪再大，心里也是暖呼呼的！”",
+  "“今天这首歌，唱给一直陪在我身边的你听。”"
+];
+
+/* ============================================================================
+   游戏状态管理 & 本地存档 (localStorage)
+============================================================================ */
+const SAVE_KEY = "danggui_starhouse_save_v3";
+const FB_KEY = "danggui_starhouse_feedback_v1";
+
+function defaultState(rulesSeen = false) {
+  return {
+    day: 1,
+    height: 128.0,
+    weight: 28.0,
+    affection: 50,
+    singing: { gufeng: 0, rap: 0, pop: 0, folk: 0 },
+    feedCount: 0,
+    practiceCount: 0,
+    patCount: 0,
+    sfxOn: true,
+    rulesSeen: rulesSeen,
+    resolvedDays: {},
+    diary: [],
+    endingUnlocked: false,
+    postAdultMode: false,
+    unlockedGufengEgg: false
+  };
+}
+
+let state = loadState();
+function loadState() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return defaultState(false);
+    const parsed = JSON.parse(raw);
+    const base = defaultState(false);
+    const merged = Object.assign(base, parsed);
+    merged.singing = Object.assign({ gufeng: 0, rap: 0, pop: 0, folk: 0 }, parsed.singing || {});
+    return merged;
+  } catch (e) {
+    return defaultState(false);
+  }
+}
+function saveState() {
+  localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+  renderGameUI();
+}
+
+function getTotalSinging() {
+  const s = state.singing;
+  return (s.gufeng || 0) + (s.rap || 0) + (s.pop || 0) + (s.folk || 0);
+}
+
+/* 彩蛋触发条件：古风 >= 30 且为最高曲风，同时好感度 >= 120 */
+function checkGufengEggCondition() {
+  const s = state.singing;
+  return s.gufeng >= 30 &&
+         state.affection >= 120 &&
+         s.gufeng >= s.rap && s.gufeng >= s.pop && s.gufeng >= s.folk;
+}
+
+/* ============================================================================
+   声音系统 (含开心、戳脸、生气、哭哭音效 + MP3 歌单)
+============================================================================ */
+let audioCtx = null;
+let bgmAudio = null;
+let musicPlaying = false;
+let currentTrackIdx = 0;
+let playMode = "list";
+let isSeeking = false;
+let audioLoadError = "";
+
+function ensureAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+}
+
+function playTone(freq, dur, type = "sine", vol = 0.12) {
+  if (!state.sfxOn) return;
+  try {
+    ensureAudioCtx();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+
+function sfxPat() {
+  playTone(587, 0.1, "sine", 0.14);
+  setTimeout(() => playTone(880, 0.15, "sine", 0.12), 70);
+}
+function sfxPoke() {
+  playTone(320, 0.08, "triangle", 0.15);
+  setTimeout(() => playTone(460, 0.1, "triangle", 0.12), 60);
+}
+function sfxAngry() {
+  playTone(220, 0.11, "sawtooth", 0.08);
+  setTimeout(() => playTone(165, 0.16, "sawtooth", 0.08), 95);
+}
+function sfxCry() {
+  playTone(494, 0.14, "sine", 0.11);
+  setTimeout(() => playTone(440, 0.14, "sine", 0.11), 120);
+  setTimeout(() => playTone(349, 0.24, "sine", 0.11), 240);
+}
+function sfxSuccess() {
+  [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.14, "sine", 0.11), i * 80));
+}
+
+function toggleSfx() {
+  state.sfxOn = !state.sfxOn;
+  document.getElementById("sfxBtn").textContent = state.sfxOn ? "🔊 音效开" : "🔇 静音";
+  saveState();
+}
+
+function formatTime(sec) {
+  if (!isFinite(sec) || sec < 0) return "00:00";
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+}
+
+function initBgmAudio() {
+  if (bgmAudio) return;
+  bgmAudio = new Audio();
+  bgmAudio.addEventListener("ended", handleTrackEnded);
+  bgmAudio.addEventListener("loadedmetadata", updateProgressUI);
+  bgmAudio.addEventListener("timeupdate", updateProgressUI);
+  bgmAudio.addEventListener("error", () => {
+    const track = PLAYLIST[currentTrackIdx];
+    if (track && track.src) {
+      audioLoadError = `找不到音档「${track.src}」，请确认 index.html 与「音樂」文件夹放在同一层！`;
+      musicPlaying = false;
+      updateMusicUI();
+    }
+  });
+}
+
+function playTrack(idx) {
+  audioLoadError = "";
+  currentTrackIdx = (idx + PLAYLIST.length) % PLAYLIST.length;
+  musicPlaying = true;
+  updateMusicUI();
+
+  const track = PLAYLIST[currentTrackIdx];
+  initBgmAudio();
+  bgmAudio.src = track.src;
+  bgmAudio.currentTime = 0;
+  bgmAudio.play().catch(() => {});
+}
+
+function resumeCurrentTrack() {
+  const track = PLAYLIST[currentTrackIdx];
+  musicPlaying = true;
+  audioLoadError = "";
+  updateMusicUI();
+  initBgmAudio();
+  if (!bgmAudio.src) bgmAudio.src = track.src;
+  bgmAudio.play().catch(() => {});
+}
+
+function handleTrackEnded() {
+  if (!musicPlaying) return;
+  if (playMode === "single") {
+    playTrack(currentTrackIdx);
+  } else if (playMode === "shuffle") {
+    let next = currentTrackIdx;
+    if (PLAYLIST.length > 1) {
+      while (next === currentTrackIdx) next = Math.floor(Math.random() * PLAYLIST.length);
+    }
+    playTrack(next);
+  } else {
+    playTrack(currentTrackIdx + 1);
+  }
+}
+
+function nextTrack() {
+  if (playMode === "shuffle" && PLAYLIST.length > 1) {
+    let next = currentTrackIdx;
+    while (next === currentTrackIdx) next = Math.floor(Math.random() * PLAYLIST.length);
+    playTrack(next);
+  } else {
+    playTrack(currentTrackIdx + 1);
+  }
+}
+
+function prevTrack() {
+  playTrack(currentTrackIdx - 1);
+}
+
+function setPlayMode(mode) {
+  playMode = mode;
+  updateMusicUI();
+}
+
+function startMusic() {
+  if (musicPlaying) return;
+  resumeCurrentTrack();
+}
+
+function stopMusic() {
+  musicPlaying = false;
+  if (bgmAudio) bgmAudio.pause();
+  updateMusicUI();
+}
+
+function toggleMusic() {
+  if (musicPlaying) stopMusic(); else startMusic();
+}
+
+function updateProgressUI() {
+  if (isSeeking) return;
+  const bar = document.getElementById("seekBar");
+  const curEl = document.getElementById("timeCurrent");
+  const durEl = document.getElementById("timeDuration");
+  if (!bar || !curEl || !durEl) return;
+
+  let pct = 0;
+  if (bgmAudio) {
+    const dur = bgmAudio.duration || 0;
+    const cur = bgmAudio.currentTime || 0;
+    pct = dur > 0 ? (cur / dur) * 100 : 0;
+    curEl.textContent = formatTime(cur);
+    durEl.textContent = formatTime(dur);
+  }
+  bar.value = pct;
+  bar.style.background = `linear-gradient(90deg, var(--pink-mid) ${pct}%, #dce8f2 ${pct}%)`;
+}
+
+function onSeekInput(val) {
+  isSeeking = true;
+  const pct = Number(val);
+  const bar = document.getElementById("seekBar");
+  const curEl = document.getElementById("timeCurrent");
+  if (bar) bar.style.background = `linear-gradient(90deg, var(--pink-mid) ${pct}%, #dce8f2 ${pct}%)`;
+  if (bgmAudio && bgmAudio.duration && curEl) {
+    curEl.textContent = formatTime((pct / 100) * bgmAudio.duration);
+  }
+}
+
+function onSeekCommit(val) {
+  const pct = Number(val);
+  if (bgmAudio && bgmAudio.duration) {
+    bgmAudio.currentTime = (pct / 100) * bgmAudio.duration;
+  }
+  isSeeking = false;
+  updateProgressUI();
+}
+
+function updateMusicUI() {
+  const fab = document.getElementById("musicFab");
+  fab.classList.toggle("playing", musicPlaying);
+  fab.textContent = musicPlaying ? "🎵" : "🔇";
+  if (document.getElementById("playlistModalMarker")) {
+    renderPlaylistModalContent();
+  }
+}
+
+function openPlaylistModal() {
+  showModal(`<div id="playlistModalMarker"></div>`);
+  renderPlaylistModalContent();
+}
+
+function renderPlaylistModalContent() {
+  const marker = document.getElementById("playlistModalMarker");
+  if (!marker) return;
+  const current = PLAYLIST[currentTrackIdx];
+  const modeInfo = {
+    list: "🔁 列表循环",
+    single: "🔂 单曲循环",
+    shuffle: "🔀 随机播放"
+  };
+
+  marker.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="margin:0; font-size:17px;">🎶 当归的专属歌单</h3>
+      <span class="badge-114">${PLAYLIST.length} 首</span>
+    </div>
+
+    <div class="mode-bar">
+      <button class="mode-btn ${playMode === "list" ? "active" : ""}" onclick="setPlayMode('list')">🔁 列表循环</button>
+      <button class="mode-btn ${playMode === "single" ? "active" : ""}" onclick="setPlayMode('single')">🔂 单曲循环</button>
+      <button class="mode-btn ${playMode === "shuffle" ? "active" : ""}" onclick="setPlayMode('shuffle')">🔀 随机播放</button>
+    </div>
+
+    <div class="card card-blue" style="padding:12px; margin-bottom:10px; text-align:center;">
+      <div style="font-size:11px; color:var(--ink-soft);">当前状态：${musicPlaying ? "正在播放" : "已暂停"} · ${modeInfo[playMode]}</div>
+      <div style="font-weight:900; font-size:15px; margin-top:3px;">🎵 ${escapeHtml(current.title)}</div>
+
+      ${audioLoadError ? `<div style="font-size:11px; color:#c92a2a; background:#fff5f5; border:1px solid #ffc9c9; border-radius:8px; padding:6px; margin-top:6px;">⚠️ ${escapeHtml(audioLoadError)}</div>` : ""}
+
+      <div class="seek-wrap">
+        <input type="range" id="seekBar" class="seek-bar" min="0" max="100" step="0.5" value="0"
+               oninput="onSeekInput(this.value)" onchange="onSeekCommit(this.value)" />
+        <div class="time-row">
+          <span id="timeCurrent">00:00</span>
+          <span id="timeDuration">00:00</span>
+        </div>
+      </div>
+
+      <div class="player-controls">
+        <button class="btn" style="padding:7px 12px;" onclick="prevTrack()">⏮</button>
+        <button class="btn btn-pink" style="padding:8px 18px;" onclick="toggleMusic()">${musicPlaying ? "⏸ 暂停" : "▶ 播放"}</button>
+        <button class="btn" style="padding:7px 12px;" onclick="nextTrack()">⏭</button>
+      </div>
+    </div>
+
+    <div class="track-list">
+      ${PLAYLIST.map((t, i) => `
+        <button class="track-item ${i === currentTrackIdx ? "active" : ""}" onclick="playTrack(${i})">
+          <div>
+            <div style="font-weight:800; font-size:13px; color:var(--ink);">${i + 1}. ${escapeHtml(t.title)}</div>
+            <div style="font-size:11px; color:var(--ink-soft); margin-top:2px;">${escapeHtml(t.artist)} · MP3</div>
+          </div>
+          <span style="font-size:14px;">${i === currentTrackIdx && musicPlaying ? "🔊" : "▶"}</span>
+        </button>
+      `).join("")}
+    </div>
+
+    <button class="btn btn-block" style="margin-top:12px;" onclick="closeModal()">关闭歌单</button>
+  `;
+
+  updateProgressUI();
+}
+
+/* ============================================================================
+   进站拆礼物 & 页面切换
+============================================================================ */
+function openGift() {
+  document.getElementById("welcomeMask").style.display = "none";
+  startMusic();
+  fireConfetti();
+}
+
+function switchPage(id) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.getElementById("page-" + id).classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.target === id));
+
+  if (id === "grow") {
+    if (!state.rulesSeen) {
+      showRulesModal(true);
+    } else {
+      checkTodayEventPrompt();
+    }
+  }
+}
+
+/* 游戏规则弹窗 */
+function showRulesModal(isFirstEntry = false) {
+  showModal(`
+    <div>
+      <div style="text-align:center; font-size:34px; margin-bottom:4px;">📜</div>
+      <h2 style="margin:0 0 10px; font-size:19px; text-align:center;">养成游戏规则说明</h2>
+      <div class="card card-blue" style="font-size:13px; line-height:1.75; margin-bottom:12px;">
+        <div>🌱 <b>一口气养大当小归：</b></div>
+        <div style="color:var(--ink-soft); margin-bottom:6px;">
+          从小开始陪伴当小归成长，共有 <b>5 种造型</b>（小学、初中、高中、现代成年、古风成年），点击「进入下一天」就能随时推进成长，不用等待现实时间！
+        </div>
+        <div>🖐️ <b>互动小心机：</b></div>
+        <div style="color:var(--ink-soft); margin-bottom:6px;">
+          摸头、戳戳他、喂牛角包或练歌都会增加好感与歌艺；不过<b>连续摸太多次头</b>，他可能会随机<b>生气或委屈哭哭</b>哦（喂个牛角包就能哄好他！）。
+        </div>
+        <div>🏮 <b>隐藏古风彩蛋：</b></div>
+        <div style="color:var(--ink-soft); margin-bottom:6px;">
+          成年就是结局！大部分情况会触发<b>现代成年造型</b>；<b>古风成年造型是隐藏彩蛋</b>，需要达成特定数值条件才会解锁哦！
+        </div>
+        <div>🏡 <b>成年后自由选择：</b></div>
+        <div style="color:var(--ink-soft);">
+          成年后可选择「重新养一次」，或是「继续跟成年归相处」，继续相处时他就不再继续长大啦～
+        </div>
+      </div>
+      <button class="btn btn-pink btn-block" onclick="confirmRules(${isFirstEntry})">
+        ${isFirstEntry ? "✨ 我知道了，开始养当小归！" : "关闭"}
+      </button>
+    </div>
+  `);
+}
+
+function confirmRules(isFirstEntry) {
+  state.rulesSeen = true;
+  saveState();
+  closeModal();
+  if (isFirstEntry) {
+    checkTodayEventPrompt();
+  }
+}
+
+/* ============================================================================
+   养成游戏核心逻辑（含摸太多次随机生气 / 哭哭！）
+============================================================================ */
+let currentMood = "normal"; // 'normal' | 'happy' | 'shy' | 'angry' | 'cry'
+let patStreak = 0;
+let moodTimer = null;
+
+function setMood(mood, autoCalmMs = 0) {
+  clearTimeout(moodTimer);
+  currentMood = mood;
+  renderGameUI();
+  if (autoCalmMs > 0) {
+    moodTimer = setTimeout(() => {
+      if (currentMood === "angry" || currentMood === "cry") {
+        patStreak = 0;
+        document.getElementById("chibiBubble").textContent = "哼…看在你这么乖的份上，原谅你啦～";
+      }
+      currentMood = "normal";
+      renderGameUI();
+    }, autoCalmMs);
+  }
+}
+
+function getStageInfo(day) {
+  if (day <= 7) return { id: 1, name: "🌱 小学 · 6岁", short: "小学时期（6岁）", imgs: STAGE_IMAGES.age6 };
+  if (day <= 15) return { id: 2, name: "🌿 初中 · 12岁", short: "初中时期（12岁）", imgs: STAGE_IMAGES.age12 };
+  if (day < 30 || !state.endingUnlocked) {
+    return { id: 3, name: "🌤️ 高中 · 15岁", short: "高中时期（15岁）", imgs: STAGE_IMAGES.age15 };
+  }
+  const adultImgs = state.unlockedGufengEgg ? STAGE_IMAGES.age18_gufeng : STAGE_IMAGES.age18_modern;
+  return {
+    id: 4,
+    name: state.unlockedGufengEgg ? "🏮 成年 · 古风彩蛋" : "✨ 成年 · 现代闪耀",
+    short: state.unlockedGufengEgg ? "已成年（古风彩蛋）" : "已成年（现代造型）",
+    imgs: adultImgs
+  };
+}
+
+function goToNextDay() {
+  if (state.postAdultMode || state.endingUnlocked) return;
+  patStreak = 0;
+  setMood("normal", 0);
+
+  if (state.day >= 30) {
+    if (!state.resolvedDays[30]) {
+      checkTodayEventPrompt();
+    } else {
+      showEndingModal(true);
+    }
+    return;
+  }
+
+  if (!state.resolvedDays[state.day]) {
+    checkTodayEventPrompt();
+    return;
+  }
+
+  state.day += 1;
+  const addH = +(0.6 + Math.random() * 0.8).toFixed(1);
+  const addW = +(0.2 + Math.random() * 0.4).toFixed(1);
+  state.height = +(state.height + addH).toFixed(1);
+  state.weight = +(state.weight + addW).toFixed(1);
+  saveState();
+
+  sfxSuccess();
+  showCombinedDayModal(addH, addW);
+}
+
+function showCombinedDayModal(addH, addW) {
+  const ev = EVENTS_DATA.find(e => e.day === state.day);
+  if (!ev) return;
+
+  showModal(`
+    <div>
+      <div style="background:linear-gradient(90deg, var(--blue-light), var(--pink-light)); border:2px solid var(--border); border-radius:14px; padding:8px 12px; margin-bottom:10px; font-size:12px; display:flex; justify-content:space-between; align-items:center;">
+        <span>🌅 <b>Day ${state.day}</b> 成长播报</span>
+        <span>📏 +${addH}cm ｜ ⚖️ +${addW}kg</span>
+      </div>
+      <h2 style="margin:0 0 8px; font-size:18px;">${ev.title}</h2>
+      <p style="font-size:14px; line-height:1.6; margin:0 0 12px;">${ev.text}</p>
+      ${ev.milestone ? `<div class="card card-pink" style="font-weight:800; font-size:13px; padding:10px;">${ev.milestone}</div>` : ""}
+      <button class="btn btn-blue btn-block" style="margin-bottom:8px; flex-direction:column; gap:2px;" onclick="chooseEvent('A')">
+        <span>🅰️ ${ev.optA.label}</span>
+        <span style="font-size:11px; font-weight:600; color:var(--ink-soft);">${ev.optA.desc}</span>
+      </button>
+      <button class="btn btn-pink btn-block" style="flex-direction:column; gap:2px;" onclick="chooseEvent('B')">
+        <span>🅱️ ${ev.optB.label}</span>
+        <span style="font-size:11px; font-weight:600; color:var(--ink-soft);">${ev.optB.desc}</span>
+      </button>
+    </div>
+  `);
+}
+
+function checkTodayEventPrompt() {
+  if (state.postAdultMode || state.endingUnlocked || state.resolvedDays[state.day]) return;
+  const ev = EVENTS_DATA.find(e => e.day === state.day);
+  if (!ev) return;
+
+  showModal(`
+    <div>
+      <span class="badge-114" style="display:inline-block; margin-bottom:8px;">✨ 今日触发事件</span>
+      <h2 style="margin:0 0 8px; font-size:18px;">${ev.title}</h2>
+      <p style="font-size:14px; line-height:1.6; margin:0 0 14px;">${ev.text}</p>
+      ${ev.milestone ? `<div class="card card-pink" style="font-weight:800; font-size:13px; padding:10px;">${ev.milestone}</div>` : ""}
+      <button class="btn btn-blue btn-block" style="margin-bottom:8px; flex-direction:column; gap:2px;" onclick="chooseEvent('A')">
+        <span>🅰️ ${ev.optA.label}</span>
+        <span style="font-size:11px; font-weight:600; color:var(--ink-soft);">${ev.optA.desc}</span>
+      </button>
+      <button class="btn btn-pink btn-block" style="flex-direction:column; gap:2px;" onclick="chooseEvent('B')">
+        <span>🅱️ ${ev.optB.label}</span>
+        <span style="font-size:11px; font-weight:600; color:var(--ink-soft);">${ev.optB.desc}</span>
+      </button>
+    </div>
+  `);
+}
+
+function chooseEvent(choice) {
+  const ev = EVENTS_DATA.find(e => e.day === state.day);
+  const opt = choice === "A" ? ev.optA : ev.optB;
+  state.height = +(state.height + opt.dH).toFixed(1);
+  state.weight = +(state.weight + opt.dW).toFixed(1);
+  state.affection += opt.dA;
+  state.resolvedDays[state.day] = true;
+  state.diary.unshift({ day: state.day, title: ev.title, choice: opt.label, reply: opt.reply });
+
+  if (ev.isEnding) {
+    state.endingUnlocked = true;
+    state.unlockedGufengEgg = checkGufengEggCondition();
+  }
+  saveState();
+
+  sfxSuccess();
+  document.getElementById("chibiBubble").textContent = "“" + opt.reply + "”";
+  closeModal();
+
+  if (ev.isEnding) {
+    setTimeout(() => showEndingModal(true), 350);
+  }
+}
+
+function openSingModal() {
+  patStreak = 0;
+  setMood("normal", 0);
+  const s = state.singing;
+  showModal(`
+    <div>
+      <h3 style="margin:0 0 4px; font-size:18px;">🎤 选择练歌曲风</h3>
+      <p style="margin:0 0 10px; font-size:12px; color:var(--ink-soft);">
+        当前总歌艺：<b>${getTotalSinging()}</b>（所有曲风数值相加）<br>
+        💡 彩蛋提示：专精<b>古风（≥30且最高）</b>并保持高好感度，成年时有几率触发隐藏造型哦！
+      </p>
+      <div class="genre-grid">
+        <button class="genre-card" style="background:var(--blue-light);" onclick="practiceGenre('gufeng')">
+          <span class="g-title">🏮 古风</span>
+          <span class="g-score">当前：${s.gufeng} (+5)</span>
+        </button>
+        <button class="genre-card" style="background:var(--pink-light);" onclick="practiceGenre('rap')">
+          <span class="g-title">🎧 Rap</span>
+          <span class="g-score">当前：${s.rap} (+5)</span>
+        </button>
+        <button class="genre-card" style="background:#fff7db;" onclick="practiceGenre('pop')">
+          <span class="g-title">🎵 流行</span>
+          <span class="g-score">当前：${s.pop} (+5)</span>
+        </button>
+        <button class="genre-card" style="background:#e9fbf0;" onclick="practiceGenre('folk')">
+          <span class="g-title">🎸 抒情民谣</span>
+          <span class="g-score">当前：${s.folk} (+5)</span>
+        </button>
+      </div>
+      <button class="btn btn-block" onclick="closeModal()">先不练了</button>
+    </div>
+  `);
+}
+
+function practiceGenre(genre) {
+  sfxSuccess();
+  state.singing[genre] = (state.singing[genre] || 0) + 5;
+  state.affection += 2;
+  state.practiceCount += 1;
+  saveState();
+  closeModal();
+
+  const lines = {
+    gufeng: "🏮 轻哼了一段《归愿》的戏腔转音，古风韵味拿捏住了！",
+    rap: "🎧 Yo！这段快嘴 Rap 节奏稳得连自己都帅到了！",
+    pop: "🎵 副歌高音完美飙上去啦，舞台魅力 UP！",
+    folk: "🎸 抱着吉他轻声弹唱民谣，温柔感满满～"
+  };
+  document.getElementById("chibiBubble").textContent = lines[genre];
+}
+
+function showEndingModal(isFirstUnlock = false) {
+  fireConfetti();
+  const isEgg = state.unlockedGufengEgg;
+  const endImg = isEgg ? STAGE_IMAGES.age18_gufeng.normal : STAGE_IMAGES.age18_modern.normal;
+
+  let title = "🌟 现代闪耀之星";
+  if (isEgg) {
+    title = "🏮 隐藏彩蛋 · 风雅古风公子";
+  } else if (state.feedCount >= state.practiceCount + 3) {
+    title = "🥐 幸福小厨神寿星";
+  } else if (getTotalSinging() >= 40) {
+    title = "🎤 全能天籁唱将";
+  }
+
+  const s = state.singing;
+  const footerHtml = isFirstUnlock
+    ? `
+      <button class="btn btn-pink btn-block" style="margin-bottom:8px;" onclick="continueAdultLife()">🏡 继续跟成年归相处（不再长大）</button>
+      <button class="btn btn-blue btn-block" onclick="restartNewChibi()">🐣 重新养一次</button>
+    `
+    : `<button class="btn btn-pink btn-block" onclick="closeModal()">关闭</button>`;
+
+  showModal(`
+    <div style="text-align:center;">
+      <div style="font-size:38px;">${isEgg ? "🏮✨" : "🎂🎉"}</div>
+      <h2 style="margin:4px 0 6px; font-size:19px; color:var(--pink-dark);">
+        ${isEgg ? "恭喜触发隐藏古风彩蛋结局！" : "生日快乐！正式成年啦！"}
+      </h2>
+
+      <div style="position:relative; width:150px; height:150px; margin:6px auto 10px; background:#fff; border:2px solid var(--border); border-radius:18px; display:flex; align-items:center; justify-content:center; overflow:hidden;">
+        <img src="${endImg}" alt="18岁当归" style="width:100%; height:100%; object-fit:contain;"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+        <div style="display:none; font-size:12px; color:var(--ink-soft); padding:8px;">
+          （放入 ${endImg} 后将在此展示成年大图）
+        </div>
+        <span class="ai-note">AI生成图片</span>
+      </div>
+
+      <div class="card card-pink" style="text-align:left; font-size:12px; line-height:1.75;">
+        <div>🏷️ <b>解锁称号：</b>${title}</div>
+        <div>📏 <b>成年身高：</b>${state.height} cm ｜ ⚖️ <b>体重：</b>${state.weight} kg</div>
+        <div>❤️ <b>好感度：</b>${state.affection} ｜ 🎤 <b>总歌艺：</b>${getTotalSinging()}</div>
+        <div style="color:var(--ink-soft); font-size:11px;">
+          （古风 ${s.gufeng} / Rap ${s.rap} / 流行 ${s.pop} / 民谣 ${s.folk}）
+        </div>
+      </div>
+
+      <div class="card card-blue" style="font-size:12px; line-height:1.6;">
+        <b>💌 生日卡：</b><br>
+        ${isEgg
+          ? "“一曲《归愿》入梦来，愿你温润如玉，清风朗月常相伴。祝当归生日快乐，永远自在风雅！”"
+          : "“从青涩到闪耀，愿每一岁都奔走在自己的热爱里。祝当归生日快乐，平安喜乐，万事胜意！”"}
+      </div>
+
+      ${footerHtml}
+    </div>
+  `);
+}
+
+function continueAdultLife() {
+  state.postAdultMode = true;
+  saveState();
+  closeModal();
+  document.getElementById("chibiBubble").textContent = "我已经成年啦，以后也会一直在这里陪着你！✨";
+}
+
+function restartNewChibi() {
+  if (!confirm("确定要从小学阶段重新养一只新的当小归吗？")) return;
+  const keepSfx = state.sfxOn;
+  state = defaultState(true);
+  state.sfxOn = keepSfx;
+  patStreak = 0;
+  setMood("normal", 0);
+  saveState();
+  closeModal();
+  document.getElementById("chibiBubble").textContent = "你好呀！我是新来的小小当归，请多指教～";
+  checkTodayEventPrompt();
+}
+
+function interactChibi(part, e) {
+  const wrap = document.getElementById("chibiWrap");
+  const bubble = document.getElementById("chibiBubble");
+  wrap.classList.remove("bounce", "wobble", "shake");
+  void wrap.offsetWidth;
+
+  if (part === "head") {
+    patStreak += 1;
+
+    const shouldTriggerMood = (patStreak >= 5) || (patStreak === 4 && Math.random() < 0.7) || currentMood === "angry" || currentMood === "cry";
+
+    if (shouldTriggerMood) {
+      const moodType = Math.random() < 0.5 ? "angry" : "cry";
+      wrap.classList.add("shake");
+      if (moodType === "angry") {
+        sfxAngry();
+        spawnFloat("💢", e);
+        const angryLines = [
+          "💢 别一直摸啦！头发都要变成鸡窝了！",
+          "😠 哼！再摸我真的要生气咯！（喂个牛角包试试）",
+          "💢 头都要被你摸秃啦！！气鼓鼓！"
+        ];
+        bubble.textContent = angryLines[Math.floor(Math.random() * angryLines.length)];
+      } else {
+        sfxCry();
+        spawnFloat("💧", e);
+        const cryLines = [
+          "😭 呜呜…干嘛一直揉我头，好委屈…",
+          "💧 发型乱掉了啦，呜哇哇…（快拿牛角包哄哄他）",
+          "😭 呜…不理你了，要吃牛角包才会好…"
+        ];
+        bubble.textContent = cryLines[Math.floor(Math.random() * cryLines.length)];
+      }
+      setMood(moodType, 6000);
+      return;
+    }
+
+    sfxPat();
+    wrap.classList.add("bounce");
+    spawnFloat("❤️", e);
+    state.affection += 1;
+    state.patCount += 1;
+    const lines = ["嘿嘿，好舒服～", "摸摸头会长高吗？", "最喜欢被你顺毛啦！", "心情值瞬间回满！"];
+    bubble.textContent = lines[Math.floor(Math.random() * lines.length)];
+    setMood("happy", 900);
+    saveState();
+  } else {
+    patStreak = Math.max(0, patStreak - 1);
+    sfxPoke();
+    wrap.classList.add("wobble");
+    spawnFloat("✨", e);
+    const lines = ["哎呀！别戳我啦！", "痒痒的哈哈哈哈～", "戳脸会变圆的喔！", "再戳我就要唱歌给你听啦！"];
+    bubble.textContent = lines[Math.floor(Math.random() * lines.length)];
+    setMood("shy", 900);
+  }
+}
+
+function spawnFloat(symbol, e) {
+  const wrap = document.getElementById("chibiWrap");
+  const el = document.createElement("div");
+  el.className = "float-fx";
+  el.textContent = symbol;
+  el.style.left = (55 + Math.random() * 55) + "px";
+  el.style.top = (25 + Math.random() * 40) + "px";
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 950);
+}
+
+function doAction(type) {
+  const bubble = document.getElementById("chibiBubble");
+  if (type === "feed") {
+    sfxPat();
+    const wasUpset = currentMood === "angry" || currentMood === "cry";
+    patStreak = 0;
+    setMood("happy", 1000);
+
+    if (!state.postAdultMode && !state.endingUnlocked) {
+      state.weight = +(state.weight + 0.1).toFixed(1);
+    }
+    state.affection += 2;
+    state.feedCount += 1;
+    bubble.textContent = wasUpset
+      ? "🥐 看在香喷喷牛角包的面子上…勉强原谅你啦！嘿嘿～"
+      : "🥐 咔嚓咔嚓！刚出炉的牛角包超好吃！";
+    saveState();
+  } else {
+    sfxPoke();
+    bubble.textContent = QUOTES_POOL[Math.floor(Math.random() * QUOTES_POOL.length)];
+  }
+}
+
+function renderStageVisual(stageInfo, expr = "normal") {
+  const imgEl = document.getElementById("chibiImg");
+  const svgEl = document.getElementById("chibiSvg");
+
+  const imgKey = (expr === "angry" || expr === "cry") ? expr : "normal";
+  const targetSrc = stageInfo.imgs ? stageInfo.imgs[imgKey] : "";
+
+  if (targetSrc) {
+    imgEl.onload = () => {
+      imgEl.style.display = "block";
+      svgEl.style.display = "none";
+    };
+    imgEl.onerror = () => {
+      imgEl.style.display = "none";
+      svgEl.style.display = "block";
+      renderChibiSvg(stageInfo.id, expr);
+    };
+    if (imgEl.getAttribute("src") !== targetSrc) {
+      imgEl.src = targetSrc;
+      return;
+    } else if (imgEl.complete && imgEl.naturalWidth > 0) {
+      imgEl.style.display = "block";
+      svgEl.style.display = "none";
+      return;
+    }
+  }
+  imgEl.style.display = "none";
+  svgEl.style.display = "block";
+  renderChibiSvg(stageInfo.id, expr);
+}
+
+function renderChibiSvg(stageId, expr = "normal") {
+  const svg = document.getElementById("chibiSvg");
+  const shirtColor = stageId === 1 ? "#c1ecfd" : stageId === 2 ? "#85c5e5" : stageId === 3 ? "#fedaf4" : "#4b7d9b";
+  const accentColor = stageId === 1 ? "#fedaf4" : stageId === 2 ? "#fff" : stageId === 3 ? "#c1ecfd" : "#fedaf4";
+  const bodyScale = stageId === 1 ? 0.92 : stageId === 2 ? 0.96 : stageId === 3 ? 1.0 : 1.04;
+
+  let eyes = `<circle cx="64" cy="70" r="4.5" fill="#3c4a5c"/><circle cx="96" cy="70" r="4.5" fill="#3c4a5c"/>
+              <circle cx="65.5" cy="68.5" r="1.5" fill="#fff"/><circle cx="97.5" cy="68.5" r="1.5" fill="#fff"/>`;
+  let mouth = `<path d="M 74 82 Q 80 87 86 82" stroke="#3c4a5c" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+  let extraFx = "";
+
+  if (expr === "happy") {
+    eyes = `<path d="M 58 71 Q 64 64 70 71" stroke="#3c4a5c" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M 90 71 Q 96 64 102 71" stroke="#3c4a5c" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    mouth = `<path d="M 73 80 Q 80 90 87 80 Z" fill="#f3a6db" stroke="#3c4a5c" stroke-width="2"/>`;
+  } else if (expr === "shy") {
+    eyes = `<path d="M 59 67 L 69 71 L 59 75" stroke="#3c4a5c" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+            <path d="M 101 67 L 91 71 L 101 75" stroke="#3c4a5c" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+    mouth = `<circle cx="80" cy="83" r="3.5" fill="#f3a6db" stroke="#3c4a5c" stroke-width="2"/>`;
+  } else if (expr === "angry") {
+    eyes = `<path d="M 57 62 L 69 67" stroke="#3c4a5c" stroke-width="3" stroke-linecap="round"/>
+            <path d="M 103 62 L 91 67" stroke="#3c4a5c" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="64" cy="71" r="4" fill="#3c4a5c"/><circle cx="96" cy="71" r="4" fill="#3c4a5c"/>`;
+    mouth = `<path d="M 73 85 Q 80 79 87 85" stroke="#3c4a5c" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
+    extraFx = `<text x="112" y="42" font-size="18">💢</text>`;
+  } else if (expr === "cry") {
+    eyes = `<path d="M 58 68 Q 64 73 70 68" stroke="#3c4a5c" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+            <path d="M 90 68 Q 96 73 102 68" stroke="#3c4a5c" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+            <rect x="61" y="72" width="5" height="14" rx="2.5" fill="#74c0fc" opacity="0.85"/>
+            <rect x="94" y="72" width="5" height="14" rx="2.5" fill="#74c0fc" opacity="0.85"/>`;
+    mouth = `<ellipse cx="80" cy="85" rx="6" ry="4" fill="#f3a6db" stroke="#3c4a5c" stroke-width="2"/>`;
+    extraFx = `<text x="112" y="45" font-size="16">💧</text>`;
+  }
+
+  const stageProp = stageId === 1
+    ? `<circle cx="80" cy="18" r="7" fill="#fedaf4" stroke="#556880" stroke-width="2.5"/>`
+    : stageId === 2
+    ? `<path d="M 56 96 Q 80 112 104 96" stroke="#556880" stroke-width="4" fill="none"/>`
+    : stageId === 3
+    ? `<rect x="115" y="94" width="8" height="22" rx="4" fill="#556880"/><circle cx="119" cy="91" r="7" fill="#c1ecfd" stroke="#556880" stroke-width="2"/>`
+    : `<path d="M 62 31 L 68 18 L 80 26 L 92 18 L 98 31 Z" fill="#ffe066" stroke="#556880" stroke-width="2.2"/>`;
+
+  svg.innerHTML = `
+    <g transform="translate(80,155) scale(${bodyScale}) translate(-80,-155)">
+      <ellipse cx="80" cy="152" rx="34" ry="7" fill="rgba(85,104,128,0.16)"/>
+      <rect x="61" y="136" width="14" height="14" rx="6" fill="#556880"/>
+      <rect x="85" y="136" width="14" height="14" rx="6" fill="#556880"/>
+      <rect x="52" y="95" width="56" height="45" rx="18" fill="${shirtColor}" stroke="#556880" stroke-width="3"/>
+      <rect x="68" y="97" width="24" height="14" rx="6" fill="${accentColor}" stroke="#556880" stroke-width="2"/>
+      <circle cx="46" cy="114" r="9" fill="#ffe6d5" stroke="#556880" stroke-width="2.8"/>
+      <circle cx="114" cy="114" r="9" fill="#ffe6d5" stroke="#556880" stroke-width="2.8"/>
+      <circle cx="80" cy="64" r="36" fill="#ffe6d5" stroke="#556880" stroke-width="3"/>
+      <path d="M 43 60 Q 44 26 80 26 Q 116 26 117 60 Q 103 44 86 49 Q 74 42 62 50 Q 50 47 43 60 Z" fill="#464d5b" stroke="#556880" stroke-width="2.5"/>
+      <ellipse cx="56" cy="78" rx="6" ry="3.5" fill="#ffb3d9" opacity="0.7"/>
+      <ellipse cx="104" cy="78" rx="6" ry="3.5" fill="#ffb3d9" opacity="0.7"/>
+      ${eyes}
+      ${mouth}
+      ${stageProp}
+      ${extraFx}
+    </g>
+  `;
+}
+
+function renderGameUI() {
+  const st = getStageInfo(state.day);
+  document.getElementById("stDay").textContent = state.endingUnlocked ? "已成年" : `${state.day}/30`;
+  document.getElementById("stHeight").textContent = `${state.height}`;
+  document.getElementById("stWeight").textContent = `${state.weight}`;
+  document.getElementById("stAff").textContent = state.affection;
+  document.getElementById("stSing").textContent = getTotalSinging();
+  document.getElementById("stageName").textContent = st.name;
+  document.getElementById("homeProgressText").textContent = state.endingUnlocked
+    ? st.short
+    : `第 ${state.day} 天 · ${st.short}`;
+  document.getElementById("sfxBtn").textContent = state.sfxOn ? "🔊 音效开" : "🔇 静音";
+
+  const moodEl = document.getElementById("moodTag");
+  moodEl.className = "stage-tag";
+  if (currentMood === "angry") {
+    moodEl.textContent = "😠 生气啦";
+    moodEl.classList.add("mood-angry");
+  } else if (currentMood === "cry") {
+    moodEl.textContent = "😭 哭哭了";
+    moodEl.classList.add("mood-cry");
+  } else if (currentMood === "shy") {
+    moodEl.textContent = "😳 害羞";
+  } else {
+    moodEl.textContent = "😊 开心";
+  }
+
+  const nextWrap = document.getElementById("nextDayWrap");
+  const nextBtn = document.getElementById("nextDayBtn");
+  const reviewWrap = document.getElementById("adultReviewWrap");
+
+  if (state.endingUnlocked) {
+    nextWrap.style.display = "none";
+    reviewWrap.style.display = "block";
+  } else {
+    nextWrap.style.display = "block";
+    reviewWrap.style.display = "none";
+    if (state.day >= 30) {
+      nextBtn.textContent = "🎂 迎接 18 岁成年结局！▶";
+    } else if (!state.resolvedDays[state.day]) {
+      nextBtn.textContent = `✨ 先完成 Day ${state.day} 事件 ▶`;
+    } else {
+      nextBtn.textContent = `🌙 睡一觉长高高（进入 Day ${state.day + 1}）▶`;
+    }
+  }
+
+  renderStageVisual(st, currentMood);
+
+  const tasksHtml = [
+    { label: `摸摸他的头 (${Math.min(3, state.patCount)}/3)`, done: state.patCount >= 3 },
+    { label: `喂他吃牛角包 (${Math.min(1, state.feedCount)}/1)`, done: state.feedCount >= 1 },
+    { label: `提升歌艺 (${getTotalSinging()}/30)`, done: getTotalSinging() >= 30 }
+  ].map(item => `
+    <div class="task-item ${item.done ? "done" : ""}">
+      <span>${item.done ? "✅" : "⬜"} ${item.label}</span>
+      <span style="font-weight:800;">${item.done ? "已达成" : "进行中"}</span>
+    </div>
+  `).join("");
+  document.getElementById("taskList").innerHTML = tasksHtml;
+}
+
+function openDiaryModal() {
+  const list = state.diary.length
+    ? state.diary.map(d => `
+        <div class="card" style="padding:10px; margin-bottom:8px;">
+          <div style="font-weight:800; font-size:13px;">${d.title}</div>
+          <div style="font-size:12px; color:var(--blue-dark); margin:3px 0;">选择：${d.choice}</div>
+          <div style="font-size:12px; color:var(--ink-soft);">“${d.reply}”</div>
+        </div>`).join("")
+    : `<p style="text-align:center; color:var(--ink-soft); font-size:13px;">还没有事件记录哦，先去完成今天的事件吧！</p>`;
+
+  showModal(`
+    <h3 style="margin:0 0 12px;">📖 成长日记本</h3>
+    <div style="max-height:340px; overflow-y:auto;">${list}</div>
+    <button class="btn btn-blue btn-block" style="margin-top:10px;" onclick="closeModal()">关闭</button>
+  `);
+}
+
+function openSaveModal() {
+  const code = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+  showModal(`
+    <h3 style="margin:0 0 8px;">💾 存档码导入/导出</h3>
+    <p style="font-size:12px; color:var(--ink-soft); margin:0 0 8px;">更换手机或浏览器时，复制下面这串代码即可把养大的当归搬家过去！</p>
+    <textarea class="input" id="saveCodeBox" rows="3" style="width:100%; font-size:11px;">${code}</textarea>
+    <div style="display:flex; gap:8px; margin-top:10px;">
+      <button class="btn btn-blue" style="flex:1;" onclick="navigator.clipboard?.writeText(document.getElementById('saveCodeBox').value); alert('已复制存档码！');">📋 复制存档</button>
+      <button class="btn btn-pink" style="flex:1;" onclick="importSaveCode()">📥 导入覆盖</button>
+    </div>
+    <button class="btn btn-block" style="margin-top:8px;" onclick="closeModal()">关闭</button>
+  `);
+}
+
+function importSaveCode() {
+  try {
+    const str = document.getElementById("saveCodeBox").value.trim();
+    const obj = JSON.parse(decodeURIComponent(escape(atob(str))));
+    state = Object.assign(defaultState(true), obj);
+    patStreak = 0;
+    setMood("normal", 0);
+    saveState();
+    closeModal();
+    alert("存档恢复成功！");
+  } catch (e) {
+    alert("存档码格式不太对哦，请检查有没有少复制字符！");
+  }
+}
+
+function resetGame() {
+  if (!confirm("确定要重置回 Day 1 小学阶段重新养吗？")) return;
+  const keepSfx = state.sfxOn;
+  state = defaultState(true);
+  state.sfxOn = keepSfx;
+  patStreak = 0;
+  setMood("normal", 0);
+  saveState();
+  checkTodayEventPrompt();
+}
+
+/* ============================================================================
+   4. 管理员回报 & MP3 音乐投稿箱
+============================================================================ */
+let pendingAudioFile = null;
+const sessionAudioMap = new Map();
+
+const DEFAULT_FEEDBACK = [
+  {
+    id: "init-1",
+    type: "music",
+    author: "站长小当家",
+    time: "置顶说明",
+    text: "如果大家手上有与当归相关的好听歌曲、翻唱或纯音乐想放进网站背景歌单，欢迎留言写下歌名，或直接上传 MP3！",
+    fileName: ""
+  }
+];
+
+function getFeedbacks() {
+  try {
+    const raw = localStorage.getItem(FB_KEY);
+    return raw ? JSON.parse(raw) : DEFAULT_FEEDBACK;
+  } catch (e) { return DEFAULT_FEEDBACK; }
+}
+
+function onPickFeedbackAudio(input) {
+  const file = input.files && input.files[0];
+  const label = document.getElementById("fbFileLabel");
+  if (!file) {
+    pendingAudioFile = null;
+    label.textContent = "📂 点击选择并上传 MP3 音乐文件（选填，支援 .mp3 / .m4a）";
+    return;
+  }
+  pendingAudioFile = file;
+  const mb = (file.size / 1024 / 1024).toFixed(1);
+  label.textContent = `✅ 已选择：${file.name} (${mb} MB)`;
+}
+
+function submitFeedback() {
+  const type = document.getElementById("fbType").value;
+  const author = document.getElementById("fbAuthor").value.trim() || "热心小当家";
+  const text = document.getElementById("fbText").value.trim();
+  if (!text && !pendingAudioFile) {
+    return alert("请写下留言内容，或先选择一个 MP3 文件再发送哦！");
+  }
+
+  const id = "fb-" + Date.now();
+  let fileName = "";
+  if (pendingAudioFile) {
+    fileName = pendingAudioFile.name;
+    const blobUrl = URL.createObjectURL(pendingAudioFile);
+    sessionAudioMap.set(id, blobUrl);
+  }
+
+  const now = new Date();
+  const timeStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+
+  const list = getFeedbacks();
+  list.unshift({
+    id,
+    type,
+    author,
+    time: timeStr,
+    text: text || `（投稿了一首背景音乐：${fileName}）`,
+    fileName
+  });
+  localStorage.setItem(FB_KEY, JSON.stringify(list));
+
+  document.getElementById("fbText").value = "";
+  document.getElementById("fbMp3Input").value = "";
+  pendingAudioFile = null;
+  document.getElementById("fbFileLabel").textContent = "📂 点击选择并上传 MP3 音乐文件（选填，支援 .mp3 / .m4a）";
+
+  sfxSuccess();
+  renderFeedbacks();
+}
+
+function renderFeedbacks() {
+  const list = getFeedbacks();
+  const typeLabel = {
+    music: "🎵 点歌 / 音乐投稿",
+    bug: "🐛 错误 / 错字回报",
+    other: "💌 建议与留言"
+  };
+
+  document.getElementById("feedbackList").innerHTML = list.map(item => {
+    const audioUrl = sessionAudioMap.get(item.id);
+    let audioHtml = "";
+    if (item.fileName) {
+      audioHtml = audioUrl
+        ? `
+          <div class="audio-attach">
+            <div style="font-size:11px; font-weight:800; margin-bottom:6px;">🎧 附件：${escapeHtml(item.fileName)}</div>
+            <audio controls src="${audioUrl}" style="width:100%; height:34px; margin-bottom:6px;"></audio>
+            <a class="btn btn-blue btn-block" style="padding:7px 10px; font-size:12px;" href="${audioUrl}" download="${escapeHtml(item.fileName)}">
+              ⬇️ 下载这个 MP3 汇入歌单
+            </a>
+          </div>
+        `
+        : `
+          <div class="audio-attach" style="font-size:11px; color:var(--ink-soft);">
+            📎 曾附带音频：<b>${escapeHtml(item.fileName)}</b>（单机试玩版刷新页面后会释放临时音频，正式上架接云端即可永久保存下载）
+          </div>
+        `;
+    }
+
+    return `
+      <div class="feedback-item ${item.type || "other"}">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span class="tag-pill">${typeLabel[item.type] || "💌 留言"}</span>
+          <span style="font-size:11px; color:var(--ink-soft);">${escapeHtml(item.time || "")}</span>
+        </div>
+        <div style="font-size:13px; line-height:1.55; word-break:break-word;">${escapeHtml(item.text)}</div>
+        ${audioHtml}
+        <div style="font-size:11px; font-weight:800; color:var(--ink-soft); text-align:right; margin-top:6px;">
+          —— ${escapeHtml(item.author)}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+/* ============================================================================
+   弹窗与彩带工具
+============================================================================ */
+function showModal(html) {
+  document.getElementById("modalBox").innerHTML = html;
+  document.getElementById("modalMask").classList.add("show");
+}
+function closeModal() {
+  document.getElementById("modalMask").classList.remove("show");
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+}
+
+function fireConfetti() {
+  const canvas = document.getElementById("confetti-canvas");
+  const ctx = canvas.getContext("2d");
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const colors = ["#c1ecfd", "#fedaf4", "#85c5e5", "#f3a6db", "#ffe066"];
+  const pieces = Array.from({ length: 80 }, () => ({
+    x: Math.random() * canvas.width,
+    y: -20 - Math.random() * 120,
+    w: 7 + Math.random() * 6,
+    h: 5 + Math.random() * 5,
+    vy: 2.5 + Math.random() * 3.5,
+    vx: -1.5 + Math.random() * 3,
+    rot: Math.random() * Math.PI,
+    color: colors[Math.floor(Math.random() * colors.length)]
+  }));
+  let frame = 0;
+  function tick() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += 0.08;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    });
+    frame++;
+    if (frame < 130) requestAnimationFrame(tick);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  tick();
+}
+
+/* 初始化 */
+renderGameUI();
+renderFeedbacks();
+</script>
+</body>
+</html>
