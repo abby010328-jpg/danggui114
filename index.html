@@ -74,9 +74,9 @@
     .author-with-avatar { display: inline-flex; align-items: center; gap: 6px; }
 
     .hero-frame { background: linear-gradient(135deg, var(--blue) 0%, var(--pink) 100%); border: 2.5px solid var(--border); border-radius: 22px; padding: 16px; text-align: center; box-shadow: var(--shadow); margin-bottom: 16px; }
-    .photo-box { width: 100%; aspect-ratio: 4 / 3; background: #fff; border: 2.5px solid var(--border); border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 12px; position: relative; }
-    .photo-box img { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; display: block; }
-    .photo-fallback { display: none; flex-direction: column; align-items: center; justify-content: center; padding: 12px; }
+    .photo-box { width: fit-content; max-width: 100%; margin: 0 auto 12px; background: #fff; border: 2.5px solid var(--border); border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; position: relative; }
+    .photo-box img { max-width: 100%; width: auto; height: auto; display: block; }
+    .photo-fallback { display: none; flex-direction: column; align-items: center; justify-content: center; padding: 12px; min-width: 240px; min-height: 160px; }
     .hero-title { font-size: 22px; font-weight: 900; margin: 4px 0; }
     .hero-sub { font-size: 13px; color: var(--ink-soft); margin: 0; }
     .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -88,9 +88,8 @@
     .star-banner-tile { margin-top: 12px; border: 2.5px solid var(--border); border-radius: 18px; padding: 14px 16px; background: linear-gradient(125deg, #1b2845 0%, #344a72 58%, #6d3b66 100%); color: #fff; display: flex; justify-content: space-between; align-items: center; cursor: pointer; box-shadow: 0 4px 0 var(--border); transition: transform 0.1s; }
     .star-banner-tile:active { transform: translateY(3px); box-shadow: none; }
 
-    .profile-avatar { width: 70px; height: 70px; border-radius: 50%; border: 2.5px solid var(--border); background: var(--blue); box-shadow: 0 3px 0 rgba(85, 104, 128, 0.18); display: flex; align-items: center; justify-content: center; font-size: 34px; overflow: hidden; flex-shrink: 0; }
-    .profile-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .profile-kv { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .profile-avatar { width: fit-content; height: fit-content; border-radius: 12px; border: 2.5px solid var(--border); background: var(--blue); box-shadow: 0 3px 0 rgba(85, 104, 128, 0.18); display: flex; align-items: center; justify-content: center; font-size: 34px; overflow: hidden; flex-shrink: 0; }
+    .profile-avatar img { max-width: 70px; max-height: 70px; width: auto; height: auto; display: block; }    .profile-kv { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
     .kv-item { background: #f8fbff; border: 1.5px solid #d5e4f0; border-radius: 12px; padding: 8px 10px; font-size: 12px; }
     .kv-label { color: var(--ink-soft); display: block; font-size: 11px; }
     .kv-val { font-weight: 800; font-size: 13px; }
@@ -306,18 +305,17 @@
 
   <!-- 2. 个人资料 -->
   <section class="page" id="page-profile">
-    <div class="card card-pink">
-      <div style="display:flex; align-items:center; gap:12px;">
+<div class="card card-pink">
+      <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
         <div class="profile-avatar">
-          <img src="照片/資料卡頭像.png" alt="当归头像" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-          <span style="display:none;">🌟</span>
+          <img src="照片/資料卡頭像.jpg" alt="当归头像" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <span style="display:none; width:70px; height:70px; align-items:center; justify-content:center;">🌟</span>
         </div>
-        <div>
+        <div style="flex:1 1 160px; min-width:0;">
           <h2 style="margin:0; font-size:20px;">当归 <span style="font-size:13px; color:var(--pink-dark);">（撇撇三 / 当小归 / 咪皇）</span></h2>
           <p style="margin:4px 0 0; font-size:12px; color:var(--ink-soft);">我愿意把我所有的善意送给你们</p>
         </div>
       </div>
-
       <div class="profile-kv">
         <div class="kv-item"><span class="kv-label">🎂 生日 / 星座</span><span class="kv-val">1月14日 / 摩羯座</span></div>
         <div class="kv-item"><span class="kv-label">📍 家乡</span><span class="kv-val">辽宁 · 营口</span></div>
