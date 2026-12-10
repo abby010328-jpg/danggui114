@@ -784,6 +784,15 @@ function switchPage(id) {
   document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
   document.getElementById("page-" + id).classList.add("active");
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.target === id));
+
+  // 切换页面后立刻回到最上方（兼容手机与电脑浏览器）
+  window.scrollTo(0, 0);
+  document.documentElement.scrollTop = 0;
+  document.body.scrollTop = 0;
+  const shell = document.querySelector(".app-shell");
+  if (shell) shell.scrollTop = 0;
+  requestAnimationFrame(() => window.scrollTo(0, 0));
+
   if (id === "profile") loadCheckinsAndRender();
   else if (id === "grow") { if (!state.rulesSeen) showRulesModal(true); else checkTodayEventPrompt(); }
   else if (id === "stars") enterStarGardenPage();
