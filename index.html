@@ -249,7 +249,11 @@
     .checkin-status.active { background: var(--pink); color: var(--pink-dark); }
     .checkin-title { font-size: 13.5px; font-weight: 900; color: var(--ink); }
     .checkin-reward { font-size: 12px; color: var(--blue-dark); font-weight: 700; margin-top: 3px; }
-    .checkin-admin-bar { display: flex; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1.5px dashed #dce8f2; }
+    .checkin-item.expired { border-color: #cbd6e2; background: #f6f7fa; }
+    .checkin-item.expired .checkin-reward { opacity: 0.65; }
+    .checkin-status.expired { background: #eef1f6; color: #5f6d80; border-color: #8b99ab; }
+    .checkin-fail-reason { margin-top: 5px; font-size: 11.5px; font-weight: 800; color: #b9609c; background: #fff5fb; border: 1.5px dashed var(--pink-mid); border-radius: 10px; padding: 4px 8px; }
+    .checkin-admin-bar { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; padding-top: 8px; border-top: 1.5px dashed #dce8f2; }
     .form-field-label { font-size: 12px; font-weight: 800; color: var(--ink); margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; }
     .form-opt-hint { font-size: 10.5px; font-weight: 700; color: var(--ink-soft); }
 
@@ -519,7 +523,7 @@
     <div class="card card-pink">
       <div style="display:flex; align-items:center; gap:12px;">
         <div class="profile-avatar">
-          <img src="照片/資料卡頭像.png" alt="当归头像" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <img src="照片/資料卡頭像.jpg" alt="当归头像" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
           <span style="display:none; width:70px; height:70px; align-items:center; justify-content:center;">🌟</span>
         </div>
         <div style="flex:1 1 160px; min-width:0;">
@@ -531,7 +535,7 @@
         <div class="kv-item"><span class="kv-label">🎂 生日 / 星座</span><span class="kv-val">1月14日 / 摩羯座</span></div>
         <div class="kv-item"><span class="kv-label">📍 家乡</span><span class="kv-val">辽宁 · 营口</span></div>
         <div class="kv-item"><span class="kv-label">🧠 MBTI / 12系人格</span><span class="kv-val">INTP / 清醒系</span></div>
-        <div class="kv-item"><span class="kv-label">🎨 应援色</span><span class="kv-val">灰蓝 & 雾玫瑰</span></div>
+        <div class="kv-item"><span class="kv-label">🎨 应援色</span><span class="kv-val">莫离</span></div>
         <div class="kv-item"><span class="kv-label">👥 粉丝名</span><span class="kv-val">小当家 / 桂花酒</span></div>
         <div class="kv-item"><span class="kv-label">🎵 代表作</span><span class="kv-val">《归愿》《梦烬》</span></div>
       </div>
@@ -1351,7 +1355,15 @@ async function loadCheckinsAndRender() {
       if (res.ok) {
         const rows = await res.json();
         if (Array.isArray(rows) && rows.length) {
-          checkinsList = rows.map(r => ({ id: String(r.id), dateRange: r.date_range||"", title: r.title||"", condition: r.condition_text||"", reward: r.reward_text||"", status: r.status==="done"?"done":"ongoing" }));
+          checkinsList = rows.map(r => ({
+            id: String(r.id),
+            dateRange: r.date_range || "",
+            title: r.title || "",
+            condition: r.condition_text || "",
+            reward: r.reward_text || "",
+            failReason: r.fail_reason || "",
+            status: r.status === "done" ? "done" : r.status === "expired" ? "expired" : "ongoing"
+          }));
           localStorage.setItem(CHECKINS_KEY, JSON.stringify(checkinsList));
         }
       }
@@ -1359,6 +1371,7 @@ async function loadCheckinsAndRender() {
   } else checkinsList = loadLocalCheckins();
   renderCheckins();
 }
+
 function formatCheckinRewardLine(item) {
   const cond = (item.condition || "").trim(), rew = (item.reward || "").trim();
   if (!cond && !rew) return "";
@@ -1367,6 +1380,7 @@ function formatCheckinRewardLine(item) {
   if (cond) return `🎁 ${cond} ➔ 福利待公布`;
   return `🎁 达标福利 ➔ ${rewF}`;
 }
+
 function renderCheckins() {
   const isAdmin = adminSession.loggedIn, entryWrap = document.getElementById("checkinAdminEntryWrap");
   if (entryWrap) {
@@ -1376,49 +1390,94 @@ function renderCheckins() {
   }
   const listEl = document.getElementById("checkinList"); if (!listEl) return;
   const itemsHtml = checkinsList.map(item => {
-    const isDone = item.status === "done", dateDisplay = (item.dateRange||"").trim() ? `📅 ${escapeHtml(item.dateRange)}` : `📅 时间待定`, rewardLine = formatCheckinRewardLine(item);
-    const adminBar = isAdmin ? `<div class="checkin-admin-bar">
-      <button class="mini-btn" onclick="toggleCheckinStatus('${escapeHtml(item.id)}')">${isDone?"🔥 改为进行中":"✅ 标为已完成"}</button>
-      <button class="mini-btn" onclick="openCheckinFormModal('${escapeHtml(item.id)}')">✏️ 编辑</button>
-      <button class="mini-btn danger" onclick="deleteCheckin('${escapeHtml(item.id)}')">🗑️ 删除</button>
-    </div>` : "";
-    return `<div class="checkin-item ${isDone?"":"ongoing"}">
-      <div class="checkin-top"><span class="checkin-date">${dateDisplay}</span><span class="checkin-status ${isDone?"":"active"}">${isDone?"✅ 已完成":"🔥 进行中"}</span></div>
+    const st = item.status || "ongoing";
+    const dateDisplay = (item.dateRange || "").trim() ? `📅 ${escapeHtml(item.dateRange)}` : `📅 时间待定`;
+    const rewardLine = formatCheckinRewardLine(item);
+
+    let itemClass = "", statusClass = "active", statusText = "🔥 进行中";
+    if (st === "done") { statusClass = ""; statusText = "✅ 已完成"; }
+    else if (st === "expired") { itemClass = "expired"; statusClass = "expired"; statusText = "⏰ 截止未完成"; }
+    else { itemClass = "ongoing"; }
+
+    const failNoteHtml = (st === "expired" && (item.failReason || "").trim())
+      ? `<div class="checkin-fail-reason">📌 未完成原因：${escapeHtml(item.failReason)}</div>`
+      : "";
+
+    let adminBtns = "";
+    if (isAdmin) {
+      const btnOngoing = st !== "ongoing" ? `<button class="mini-btn" onclick="setCheckinStatusQuick('${escapeHtml(item.id)}', 'ongoing')">🔥 进行中</button>` : "";
+      const btnDone = st !== "done" ? `<button class="mini-btn" onclick="setCheckinStatusQuick('${escapeHtml(item.id)}', 'done')">✅ 已完成</button>` : "";
+      const btnExpired = `<button class="mini-btn" onclick="openCheckinExpiredReasonModal('${escapeHtml(item.id)}')">⏰ 截止未完成</button>`;
+      adminBtns = `<div class="checkin-admin-bar">
+        ${btnDone}${btnOngoing}${btnExpired}
+        <button class="mini-btn" onclick="openCheckinFormModal('${escapeHtml(item.id)}')">✏️ 编辑</button>
+        <button class="mini-btn danger" onclick="deleteCheckin('${escapeHtml(item.id)}')">🗑️ 删除</button>
+      </div>`;
+    }
+
+    return `<div class="checkin-item ${itemClass}">
+      <div class="checkin-top"><span class="checkin-date">${dateDisplay}</span><span class="checkin-status ${statusClass}">${statusText}</span></div>
       <div class="checkin-title">${escapeHtml(item.title)}</div>
-      ${rewardLine ? `<div class="checkin-reward">${escapeHtml(rewardLine)}</div>` : ""}${adminBar}
+      ${rewardLine ? `<div class="checkin-reward">${escapeHtml(rewardLine)}</div>` : ""}
+      ${failNoteHtml}
+      ${adminBtns}
     </div>`;
   }).join("");
   listEl.innerHTML = itemsHtml + `<div class="checkin-item tbc">✨ 更多打卡 · 待续…</div>`;
 }
+
 let checkinFormStatus = "ongoing";
-function setCheckinFormStatus(st) { checkinFormStatus = st; const b1 = document.getElementById("chkStOngoing"), b2 = document.getElementById("chkStDone"); if (b1) b1.classList.toggle("active", st==="ongoing"); if (b2) b2.classList.toggle("active", st==="done"); }
+function setCheckinFormStatus(st) {
+  checkinFormStatus = st;
+  const bOn = document.getElementById("chkStOngoing"), bDone = document.getElementById("chkStDone"), bExp = document.getElementById("chkStExpired");
+  if (bOn) bOn.classList.toggle("active", st === "ongoing");
+  if (bDone) bDone.classList.toggle("active", st === "done");
+  if (bExp) bExp.classList.toggle("active", st === "expired");
+  const reasonBox = document.getElementById("chkFormFailBox");
+  if (reasonBox) reasonBox.style.display = st === "expired" ? "block" : "none";
+}
+
 function openCheckinFormModal(editId = null) {
   if (!adminSession.loggedIn) return openAdminLoginModal("请先登入管理员后再编辑打卡盘");
-  const existing = editId ? checkinsList.find(c => String(c.id) === String(editId)) : null; checkinFormStatus = existing ? existing.status : "ongoing";
+  const existing = editId ? checkinsList.find(c => String(c.id) === String(editId)) : null;
+  checkinFormStatus = existing ? existing.status : "ongoing";
   showModal(`<div>
-    <h3 style="margin:0 0 6px; font-size:18px;">${existing?"✏️ 编辑日常打卡":"➕ 新增日常打卡"}</h3>
-    <p style="margin:0 0 12px; font-size:11.5px; color:var(--ink-soft); line-height:1.5;">💡 除了「打卡名称」必填以外，其他不知道的项目都可以<b>直接留空</b>，以后再点「编辑」补充或切换已完成～</p>
-    <div style="margin-bottom:9px;"><div class="form-field-label"><span>1. 打卡名称</span><span class="form-opt-hint" style="color:var(--pink-dark);">* 必填</span></div><input type="text" class="input" id="chkTitleInput" maxlength="40" placeholder="例如：🥛 每日喝牛奶打卡" value="${existing?escapeHtml(existing.title):""}" /></div>
-    <div style="margin-bottom:9px;"><div class="form-field-label"><span>2. 打卡日期区间</span><span class="form-opt-hint">可留空（显示时间待定）</span></div><input type="text" class="input" id="chkDateInput" maxlength="40" placeholder="格式：2027.01.01 ～ 2027.01.15" value="${existing?escapeHtml(existing.dateRange||""):""}" /></div>
-    <div style="margin-bottom:9px;"><div class="form-field-label"><span>3. 达标条件</span><span class="form-opt-hint">可留空</span></div><input type="text" class="input" id="chkCondInput" maxlength="50" placeholder="例如：完成人数超过 400 人" value="${existing?escapeHtml(existing.condition||""):""}" /></div>
-    <div style="margin-bottom:10px;"><div class="form-field-label"><span>4. 解锁福利</span><span class="form-opt-hint">可留空</span></div><input type="text" class="input" id="chkRewardInput" maxlength="50" placeholder="例如：解锁「晚安语音」" value="${existing?escapeHtml(existing.reward||""):""}" /></div>
-    <div style="margin-bottom:14px;"><div class="form-field-label"><span>5. 当前状态</span><span class="form-opt-hint">随时可切换</span></div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+    <h3 style="margin:0 0 6px; font-size:18px;">${existing ? "✏️ 编辑日常打卡" : "➕ 新增日常打卡"}</h3>
+    <p style="margin:0 0 12px; font-size:11.5px; color:var(--ink-soft); line-height:1.5;">💡 除了「打卡名称」必填以外，其他不知道的项目都可以<b>直接留空</b>，以后再点「编辑」补充或切换状态～</p>
+    <div style="margin-bottom:9px;"><div class="form-field-label"><span>1. 打卡名称</span><span class="form-opt-hint" style="color:var(--pink-dark);">* 必填</span></div><input type="text" class="input" id="chkTitleInput" maxlength="40" placeholder="例如：🥛 每日喝牛奶打卡" value="${existing ? escapeHtml(existing.title) : ""}" /></div>
+    <div style="margin-bottom:9px;"><div class="form-field-label"><span>2. 打卡日期区间</span><span class="form-opt-hint">可留空（显示时间待定）</span></div><input type="text" class="input" id="chkDateInput" maxlength="40" placeholder="格式：2027.01.01 ～ 2027.01.15" value="${existing ? escapeHtml(existing.dateRange || "") : ""}" /></div>
+    <div style="margin-bottom:9px;"><div class="form-field-label"><span>3. 达标条件</span><span class="form-opt-hint">可留空</span></div><input type="text" class="input" id="chkCondInput" maxlength="50" placeholder="例如：完成人数超过 400 人" value="${existing ? escapeHtml(existing.condition || "") : ""}" /></div>
+    <div style="margin-bottom:10px;"><div class="form-field-label"><span>4. 解锁福利</span><span class="form-opt-hint">可留空</span></div><input type="text" class="input" id="chkRewardInput" maxlength="50" placeholder="例如：解锁「晚安语音」" value="${existing ? escapeHtml(existing.reward || "") : ""}" /></div>
+    <div style="margin-bottom:10px;"><div class="form-field-label"><span>5. 当前状态</span><span class="form-opt-hint">随时可切换</span></div>
+      <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px;">
         <button type="button" id="chkStOngoing" class="mode-btn ${checkinFormStatus==="ongoing"?"active":""}" onclick="setCheckinFormStatus('ongoing')">🔥 进行中</button>
         <button type="button" id="chkStDone" class="mode-btn ${checkinFormStatus==="done"?"active":""}" onclick="setCheckinFormStatus('done')">✅ 已完成</button>
+        <button type="button" id="chkStExpired" class="mode-btn ${checkinFormStatus==="expired"?"active":""}" onclick="setCheckinFormStatus('expired')">⏰ 截止未完成</button>
       </div>
     </div>
-    <button class="btn btn-pink btn-block" id="chkSaveBtn" style="margin-bottom:8px;" onclick="saveCheckinForm('${existing?escapeHtml(existing.id):""}')">💾 ${existing?"保存修改":"发布到打卡盘"}</button>
+    <div id="chkFormFailBox" style="display:${checkinFormStatus==="expired"?"block":"none"}; margin-bottom:12px; background:#fff5fb; border:1.5px solid var(--pink-mid); border-radius:12px; padding:9px;">
+      <div style="font-size:11.5px; font-weight:800; margin-bottom:6px;">选择或输入未完成原因（可留空）：</div>
+      <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:6px;">
+        ${["打卡人数未到达","已过截止日期","活动延期或取消","人数差一点点遗憾未达标"].map(r => `<button type="button" class="filter-pill" onclick="document.getElementById('chkFailReasonInput').value='${r}'">${r}</button>`).join("")}
+      </div>
+      <input type="text" class="input" id="chkFailReasonInput" maxlength="60" placeholder="例如：打卡人数未到达" value="${existing ? escapeHtml(existing.failReason || "") : ""}" />
+    </div>
+    <button class="btn btn-pink btn-block" id="chkSaveBtn" style="margin-bottom:8px;" onclick="saveCheckinForm('${existing ? escapeHtml(existing.id) : ""}')">💾 ${existing ? "保存修改" : "发布到打卡盘"}</button>
     <button class="btn btn-block" onclick="closeModal()">取消</button>
   </div>`);
 }
+
 async function saveCheckinForm(editId = "") {
   const title = document.getElementById("chkTitleInput").value.trim(); if (!title) return alert("请先填写「打卡名称」哦！");
-  const dateRange = document.getElementById("chkDateInput").value.trim(), condition = document.getElementById("chkCondInput").value.trim(), reward = document.getElementById("chkRewardInput").value.trim(), status = checkinFormStatus;
+  const dateRange = document.getElementById("chkDateInput").value.trim();
+  const condition = document.getElementById("chkCondInput").value.trim();
+  const reward = document.getElementById("chkRewardInput").value.trim();
+  const status = checkinFormStatus;
+  const failReason = status === "expired" ? (document.getElementById("chkFailReasonInput")?.value || "").trim() : "";
   const btn = document.getElementById("chkSaveBtn"); btn.disabled = true; btn.textContent = "⏳ 保存中...";
   try {
     if (isCloudEnabled() && adminSession.accessToken) {
-      const payload = { title, date_range: dateRange, condition_text: condition, reward_text: reward, status };
+      const payload = { title, date_range: dateRange, condition_text: condition, reward_text: reward, status, fail_reason: failReason };
       if (editId && !String(editId).startsWith("chk-")) {
         const res = await fetch(`${getSupabaseUrl()}/rest/v1/checkins?id=eq.${encodeURIComponent(editId)}`, { method: "PATCH", headers: { "apikey": CLOUD_CONFIG.supabaseAnonKey, "Authorization": `Bearer ${adminSession.accessToken}`, "Content-Type": "application/json" }, body: JSON.stringify(payload) });
         if (!res.ok) throw new Error("云端更新打卡失败");
@@ -1428,32 +1487,57 @@ async function saveCheckinForm(editId = "") {
       }
       await loadCheckinsAndRender();
     } else {
-      if (editId) saveLocalCheckins(checkinsList.map(c => String(c.id) === String(editId) ? { ...c, title, dateRange, condition, reward, status } : c));
-      else saveLocalCheckins([...checkinsList, { id: "chk-" + Date.now(), title, dateRange, condition, reward, status }]);
+      if (editId) saveLocalCheckins(checkinsList.map(c => String(c.id) === String(editId) ? { ...c, title, dateRange, condition, reward, status, failReason } : c));
+      else saveLocalCheckins([...checkinsList, { id: "chk-" + Date.now(), title, dateRange, condition, reward, status, failReason }]);
       renderCheckins();
     }
     sfxSuccess(); closeModal();
   } catch (err) { alert("❌ 保存失败：" + err.message); } finally { if (btn) { btn.disabled = false; btn.textContent = "💾 保存"; } }
 }
-async function toggleCheckinStatus(id) {
+
+function openCheckinExpiredReasonModal(id) {
   if (!adminSession.loggedIn) return;
   const target = checkinsList.find(c => String(c.id) === String(id)); if (!target) return;
-  const nextStatus = target.status === "done" ? "ongoing" : "done";
+  showModal(`<div>
+    <h3 style="margin:0 0 6px; font-size:17px;">⏰ 设为「截止未完成」</h3>
+    <div class="card card-pink" style="padding:9px 11px; font-size:13px; font-weight:800; margin-bottom:10px;">${escapeHtml(target.title)}</div>
+    <div style="font-size:12px; font-weight:800; margin-bottom:6px;">请选择未完成原因（可点选或自行输入，也允许留空）：</div>
+    <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:8px;">
+      ${["打卡人数未到达","已过截止日期","活动延期或取消","人数差一点点遗憾未达标"].map(r => `<button type="button" class="filter-pill" onclick="document.getElementById('quickExpiredReasonInput').value='${r}'">${r}</button>`).join("")}
+    </div>
+    <input type="text" class="input" id="quickExpiredReasonInput" maxlength="60" placeholder="输入未完成原因（例如：打卡人数未到达）" value="${escapeHtml(target.failReason || "打卡人数未到达")}" />
+    <button class="btn btn-pink btn-block" style="margin-top:12px;" onclick="confirmCheckinExpired('${escapeHtml(target.id)}')">⏰ 确认设为截止未完成</button>
+    <button class="btn btn-block" style="margin-top:8px;" onclick="closeModal()">取消</button>
+  </div>`);
+}
+
+async function confirmCheckinExpired(id) {
+  const reason = (document.getElementById("quickExpiredReasonInput")?.value || "").trim();
+  await setCheckinStatusQuick(id, "expired", reason);
+  closeModal();
+}
+
+async function setCheckinStatusQuick(id, nextStatus, failReason = "") {
+  if (!adminSession.loggedIn) return;
+  const reasonToSave = nextStatus === "expired" ? failReason : "";
   if (isCloudEnabled() && adminSession.accessToken && !String(id).startsWith("chk-")) {
     try {
-      const res = await fetch(`${getSupabaseUrl()}/rest/v1/checkins?id=eq.${encodeURIComponent(id)}`, { method: "PATCH", headers: { "apikey": CLOUD_CONFIG.supabaseAnonKey, "Authorization": `Bearer ${adminSession.accessToken}`, "Content-Type": "application/json" }, body: JSON.stringify({ status: nextStatus }) });
+      const res = await fetch(`${getSupabaseUrl()}/rest/v1/checkins?id=eq.${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        headers: { "apikey": CLOUD_CONFIG.supabaseAnonKey, "Authorization": `Bearer ${adminSession.accessToken}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ status: nextStatus, fail_reason: reasonToSave })
+      });
       if (res.ok) { sfxPat(); await loadCheckinsAndRender(); return; }
     } catch (e) {}
   }
-  saveLocalCheckins(checkinsList.map(c => String(c.id) === String(id) ? { ...c, status: nextStatus } : c)); sfxPat(); renderCheckins();
+  saveLocalCheckins(checkinsList.map(c => String(c.id) === String(id) ? { ...c, status: nextStatus, failReason: reasonToSave } : c));
+  sfxPat(); renderCheckins();
 }
+
 async function deleteCheckin(id) {
   if (!adminSession.loggedIn || !confirm("确定要删除这条打卡记录吗？")) return;
   if (isCloudEnabled() && adminSession.accessToken && !String(id).startsWith("chk-")) {
-    try {
-      const res = await fetch(`${getSupabaseUrl()}/rest/v1/checkins?id=eq.${encodeURIComponent(id)}`, { method: "DELETE", headers: { "apikey": CLOUD_CONFIG.supabaseAnonKey, "Authorization": `Bearer ${adminSession.accessToken}` } });
-      if (res.ok) { await loadCheckinsAndRender(); return; }
-    } catch (e) {}
+    try { const res = await fetch(`${getSupabaseUrl()}/rest/v1/checkins?id=eq.${encodeURIComponent(id)}`, { method: "DELETE", headers: { "apikey": CLOUD_CONFIG.supabaseAnonKey, "Authorization": `Bearer ${adminSession.accessToken}` } }); if (res.ok) { await loadCheckinsAndRender(); return; } } catch (e) {}
   }
   saveLocalCheckins(checkinsList.filter(c => String(c.id) !== String(id))); renderCheckins();
 }
